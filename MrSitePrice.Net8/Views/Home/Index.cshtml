@@ -1,0 +1,50 @@
+@model MrSitePrice.Net8.Models.ViewModels.HomePageViewModel
+@{
+    ViewData["Title"] = "Website Value Calculator | website Worth | Domain Appraisal";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Website Value Calculator</h1>
+    <p>What is estimate value, daily pageviews, daily visitors and daily revenue of a website?</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <form asp-action="Index" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="input-group input-group-lg">
+                <input asp-for="domainUrl" class="form-control" placeholder="mrsiteprice.com" />
+                <button class="btn btn-primary" type="submit">Submit</button>
+            </div>
+            <span asp-validation-for="domainUrl" class="text-danger"></span>
+        </form>
+    </div>
+</div>
+
+<div class="mt-5">
+    <h2>Recently Analyzed Websites</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Website</th>
+                <th>Alexa Rank</th>
+                <th>Worth</th>
+                <th>Updated</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.RecentlyAnalyzeWebsite != null)
+            {
+                @foreach (var item in Model.RecentlyAnalyzeWebsite)
+                {
+                    <tr>
+                        <td>@item.domainUrl</td>
+                        <td>@item.alexaRank</td>
+                        <td>@item.worthPrice</td>
+                        <td>@item.RecentlyAddDate</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
