@@ -1,0 +1,102 @@
+﻿@model mrsiteprice.Website.Model.ViewModel.SeoWebsitesDataPagingViewModel
+@using mrsiteprice.Website.Model;
+@using mrsiteprice.UtillityLibrary;
+@{ BlockService BlockService = Session["WhatPerMissionHas"] as BlockService;}
+@{
+    if (Model.Pager.PreviousPageIndex > 0)
+    {
+        ViewBag.NoIndex = "yes";
+    }
+    ViewBag.faviconUrl = "http://www.mrsiteprice.com/favicon.ico";
+    ViewBag.Title = "Most visited website";
+    ViewBag.Description = "Most visited website";
+    ViewBag.Author = "Ankit Aggarwal";
+    ViewBag.ReferrerMode = ReferrerMode.OriginWhenCrossOrigin;
+    ViewBag.TwitterCard = new SummaryLargeImageTwitterCard("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png");
+    ViewBag.OpenGraph = new OpenGraphWebsite(
+        ViewBag.Title,
+        new OpenGraphImage("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png") { Height = 630, Type = ContentType.Png, Width = 1200 })
+    {
+        Determiner = OpenGraphDeterminer.Blank,
+        SiteName = Application.Name,
+        Description = ViewBag.Description
+    };
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section head{}
+@section Topscripts{}
+@section Botomscripts{}
+<header>
+    <div class="container" id="maincontent" tabindex="-1">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="google-ads text-center">
+                    @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                </div>
+                <h1 class="name">Word Top Most Visited Website</h1>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="content">
+    <div class="container">
+        <div class="row">
+            <div class="main col-sm-8">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped table-condensed border_bottom marginBottom_none">
+                        <thead>
+                            <tr>
+                                <th colspan="2">Website</th>
+                                <th>Alexa Rank</th>
+                                <th>Worth</th>
+                                <th>Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.PagedListObj.Content)
+                            {    
+                                <tr>
+                                    <td style="width: 20px;">
+                                        <img src="https://www.google.com/s2/favicons?domain_url=http://@item.domainUrl" width="16" height="16"></td>
+                                    <td><small><a href="@CommanUtilities.GetSubDomainUrl(item.domainUrl)">@item.domainUrl</a></small></td>
+                                    <td>@item.alexaRank</td>
+                                    <td>@item.worthPrice</td>
+                                    <td>@item.RecentlyAddDate</td>
+                                </tr>                           
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col-md-12 text-center">
+                    <ul class="pagination pagination-lg pager">
+                        @if (Model.Pager.PreviousPageIndex > -1)
+                        {
+                        
+                            <li><a rel="nofollow" href="http://www.mrsiteprice.com/website-top-alexa-ranked/@Model.Pager.PreviousPageIndex"><i class="fa fa-chevron-left"></i></a></li>
+                        
+                        }
+                        <li><a rel="nofollow" href="http://www.mrsiteprice.com/website-top-alexa-ranked/@Model.Pager.NextPageIndex"><i class="fa fa-chevron-right"></i></a></li>
+                    </ul>
+                </div>
+                <div class=" col-md-12 google-ads text-center">
+                    @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                </div>
+            </div>
+            <div class="col-sm-4 google-ads text-center">
+                @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+            </div>
+            <div class="col-sm-4">
+                @Html.Action("CalculationWorthWidget", "home")
+            </div>
+            <div class="col-sm-4 google-ads text-center">
+                @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+            </div>
+            <div class="col-sm-4">
+                @Html.Action("Newsletter", "home")
+            </div>
+        </div>
+    </div>
+</div>
+
+

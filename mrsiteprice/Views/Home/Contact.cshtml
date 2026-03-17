@@ -1,0 +1,94 @@
+﻿@model mrsiteprice.Website.Model.Contact
+@using mrsiteprice.Website.Model;
+@{ BlockService BlockService = Session["WhatPerMissionHas"] as BlockService;}
+@{
+    ViewBag.faviconUrl = "http://www.mrsiteprice.com/favicon.ico";
+    ViewBag.Title = "Contact With Us";
+    ViewBag.Description = "Contact With Us";
+    ViewBag.Author = "Ankit Aggarwal";
+    ViewBag.ReferrerMode = ReferrerMode.OriginWhenCrossOrigin;
+    ViewBag.TwitterCard = new SummaryLargeImageTwitterCard("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png");
+    ViewBag.OpenGraph = new OpenGraphWebsite(
+        ViewBag.Title,
+        new OpenGraphImage("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png") { Height = 630, Type = ContentType.Png, Width = 1200 })
+    {
+        Determiner = OpenGraphDeterminer.Blank,
+        SiteName = Application.Name,
+        Description = ViewBag.Description
+    };
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section head{}
+@section Topscripts{}
+@section Botomscripts{}
+
+<header>
+    <div class="container" id="maincontent" tabindex="-1">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="google-ads text-center">
+                    @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                </div>
+                <h1 class="name">Contact US</h1>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="content">
+    <div class="container">
+        <div class="row">
+            <div class="main col-sm-8">
+                <div class="row">
+                    <div class="col-sm-5 col-sm-offset-1">
+                        <div class="col-sm-12">
+                            @using (Html.BeginForm("Contact", "Home", FormMethod.Post, new { @class = "form-style" }))
+                            {
+                                if (!string.IsNullOrEmpty(Model.ErrorMessg))
+                                { 
+                                <div class="alert alert-success">
+                                    <strong>Error!</strong> @Model.ErrorMessg
+                                </div>
+                                }
+                                if (!string.IsNullOrEmpty(Model.SucessfullMessg))
+                                { 
+                                <div class="alert alert-danger">
+                                    <strong>Success!</strong> @Model.SucessfullMessg
+                                </div>
+                                }
+                                @Html.ValidationSummary(true)                                    
+                                @Html.ValidationMessageFor(m => m.name)
+                                @Html.TextBoxFor(m => m.name, new { @class = "form-control", @placeholder = "First Name*" })   
+                                @Html.ValidationMessageFor(m => m.email)
+                                @Html.TextBoxFor(m => m.email, new { @class = "form-control", @placeholder = "Email Address*" })
+                                @Html.ValidationMessageFor(m => m.subject)
+                                @Html.TextBoxFor(m => m.subject, new { @class = "form-control", @placeholder = "Subject*" })
+                                @Html.ValidationMessageFor(m => m.message)
+                                @Html.TextBoxFor(m => m.message, new { @class = "form-control", @placeholder = "Message*" })
+                                <button type="submit" class="btn btn-fullcolor">Submit</button>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-sm-4 col-sm-offset-1">
+                        <p style="margin: 0cm 0cm 7.5pt; background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial;">
+                            <span lang="EN-US" style="font-size: 10.5pt; font-family: Arial, sans-serif; color: rgb(116, 119, 124); background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial;">You can send an email message to email address (see below) with your inquiry. Please note that we can only speak and understand English language, do not send us email messages that have a different language because we will not reply. Make sure to read our<span class="apple-converted-space">&nbsp;</span></span><span lang="EN-US"><a href="http://www.siteseoranker.com/faq"><span style="font-size: 10.5pt; font-family: Arial, sans-serif; color: rgb(223, 74, 67); background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial;">frequently asked questions</span></a></span><span lang="EN-US" style="font-size: 10.5pt; font-family: Arial, sans-serif; color: rgb(116, 119, 124); background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial;">&nbsp;before contacting us, most of the time you will find the right answer in that page. If you do not receive a reply just re-send the email./span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4 google-ads text-center">
+                @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+            </div>
+
+            <div class="col-sm-4">
+                @Html.Action("CalculationWorthWidget", "home")
+            </div>
+            <div class="col-sm-4 google-ads text-center">
+                @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+            </div>
+            <div class="col-sm-4">
+                @Html.Action("Newsletter", "home")
+            </div>
+        </div>
+    </div>
+</div>

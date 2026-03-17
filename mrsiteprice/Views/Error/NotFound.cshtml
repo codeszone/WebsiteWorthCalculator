@@ -1,0 +1,48 @@
+﻿@{
+    ViewBag.faviconUrl = "http://www.mrsiteprice.com/favicon.ico";
+    ViewBag.Title = "Page Not Found";
+    ViewBag.Description = "Sorry, but the page you were looking for can't be found.";
+    ViewBag.Author = "Ankit Aggarwal";
+    ViewBag.ReferrerMode = ReferrerMode.OriginWhenCrossOrigin;
+    ViewBag.TwitterCard = new SummaryLargeImageTwitterCard("@ankit.dsmb");
+    ViewBag.OpenGraph = new OpenGraphWebsite(
+        ViewBag.Title,
+        new OpenGraphImage("http://www.mrsiteprice.com/content/icons/open-graph-1200x630.png") { Height = 630, Type = ContentType.Png, Width = 1200 })
+    {
+        Determiner = OpenGraphDeterminer.Blank,
+        SiteName = Application.Name
+    };
+}
+@section head{}
+@section Topscripts{}
+@section Botomscripts{}
+<div class="content">
+    <div class="container">
+        <div class="row">
+            <div class="main col-sm-6">
+                <div class="comming-soon clearfix">
+                    <div>
+                        <strong>404</strong>
+                        ERROR 
+                    </div>
+                    <i class="fa fa-file-text-o"></i>
+                </div>
+            </div>
+            <div class="sidebar col-sm-5 col-md-offset-1">
+                <div id="comming-soon-side">
+                    <h3>Hey! Page not found.</h3>
+                    <p>
+                        <br>
+                        <br>
+                        Sorry, but the page you requested could not be found. This page may have been moved, deleted or maybe you have mistyped the URL.
+                    </p>
+                    <p>Please, try again and make sure you have typed the URL correctly.</p>
+                    <p class="center">
+                        <br>
+                        <a href="http://www.mrsiteprice.com/" class="btn btn-default-color">Go to Homepage</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

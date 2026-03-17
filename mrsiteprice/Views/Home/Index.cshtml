@@ -1,0 +1,220 @@
+﻿@using mrsiteprice.Website.Model;
+@using mrsiteprice.UtillityLibrary;
+@{ BlockService BlockService = Session["WhatPerMissionHas"] as BlockService;}
+@model mrsiteprice.Model.ViewModel.HomePageViewModel
+@{
+    ViewBag.faviconUrl = "http://www.mrsiteprice.com/favicon.ico";
+    ViewBag.Keyword = "domain rating tool,domain estimator,domain valuation,domain value,domain value calculator,domain value estimator,domain worth,how much is my website worth,price website,sell website,site price,site value,site value calculator,site worth,value my website,value of a website,web worth,website calculator,website price,website price calculator,website valuation,website value,website value calculator,website value checker,website value estimator,website worth,website worth calculator,website worth checker,what is my domain worth,what is my website worth,worth of web,worth of website";
+    ViewBag.Title = "Website Value Calculator | website Worth | Domain Appraisal";
+    ViewBag.Description = "";
+    ViewBag.Author = "Ankit Aggarwal";
+    ViewBag.ReferrerMode = ReferrerMode.OriginWhenCrossOrigin;
+    ViewBag.TwitterCard = new SummaryLargeImageTwitterCard("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png");
+    ViewBag.OpenGraph = new OpenGraphWebsite(
+        ViewBag.Title,
+        new OpenGraphImage("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png") { Height = 630, Type = ContentType.Png, Width = 1200 })
+    {
+        Determiner = OpenGraphDeterminer.Blank,
+        SiteName = Application.Name,
+        Description = ViewBag.Description
+    };
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section head{}
+@section Topscripts{
+    <script type="application/ld+json">
+	{
+		"@@context": "http://schema.org",
+		"@@type": "Organization",
+		"name": "MRSitePrice",
+		"url": "https://www.mrsiteprice.com",
+		"logo": "http://www.mrsiteprice.com/Content/images/logo.png",
+		"sameAs": [
+			"https://www.facebook.com/mrsiteprice",
+			"https://twitter.com/mrsiteprice",
+			"https://plus.google.com/u/1/117097469881336192337"
+		]
+	}
+    </script>
+}
+@section Botomscripts{}
+<header>
+    <div class="container" id="maincontent" tabindex="-1">
+        <div class="row">
+            <div class="col-lg-12">
+                @if (BlockService.IsAllowGoogleAdsence)
+                {
+                    <div class="google-ads text-center">
+                        @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                    </div>
+                }
+                <div class="intro-text">
+                    <h1 class="name">Website Value Calculator | Domain Appraisal</h1>
+                    <hr class="star-light">
+                    <span class="skills">What is estimate value, daily pageviews, daily visitors and daily revenue of a website?</span>
+                </div>
+            </div>
+            <div class="col-lg-12">
+                @using (Html.BeginForm("Index", "home", FormMethod.Post))
+                {   
+                    @Html.ValidationSummary(true)
+                    <div class="input-group input-group-lg">
+                        @Html.TextBoxFor(m => m.domainUrl, new { @class = "form-control", @placeholder = "mrsiteprice.com" })
+                        <span class="input-group-btn">
+                            <button class="btn btn-default-color" type="submit">Submit</button>
+                        </span>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.domainUrl)
+                }
+                <div class="slider-subtitle">
+                    <h2 class="section-title"><span class="label label-success">@Model.TotalCalculatedDomain</span> website value has been calculated. </h2>
+                </div>
+                <div class="slider-subtitle1">
+                    Do you like MRSitePrice.com? <a href="javascript: void(0);" style="cursor: pointer" onclick="javascript:window.open('http://www.mrsiteprice.com/like-me/', 'mywindow', 'location=1,status=1,scrollbars=1,width=500,height=500,left=400,top=150')">Click here if you do!</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="content">
+    <div class="container">
+        <div class="row">
+            <div class="main col-sm-8">
+                <h3 class="section-title">Top Websites Ordered by Alexa Traffic Rank</h3>
+                @if (BlockService.IsAllowGoogleAdsence)
+                {
+                    <div class="google-ads text-center">
+                        @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                    </div>
+                }
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped table-condensed border_bottom marginBottom_none">
+                        <tbody>
+                            @{var MaindivCount = 1;}
+                            @foreach (var item in Model.TopDomainByAlexaRank)
+                            {
+                                if (MaindivCount == 1)
+                                {
+                                @Html.Raw("<tr>")
+                                }
+                                MaindivCount += 1;
+                               
+                                @Html.Raw("<td style=\"width: 20px;\"><img src=\"https://www.google.com/s2/favicons?domain_url=http://" + item.domainUrl + "\" width=\"16\" height=\"16\"></td>")
+                                @Html.Raw("<td><small><a href=\"" + CommanUtilities.GetSubDomainUrl(item.domainUrl) + "" + "\">" + item.domainUrl + "</a></small></td>")
+                                
+                                
+                                if (MaindivCount == 4)
+                                {
+                                @Html.Raw("</tr>")
+                                    MaindivCount = 1;
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <h3 class="section-title">Top Websites Ordered by MRSitePrice Worth Calculation</h3>
+                @if (BlockService.IsAllowGoogleAdsence)
+                {
+                    <div class="google-ads text-center">
+                        @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                    </div>
+                }
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped table-condensed border_bottom marginBottom_none">
+                        <tbody>
+                            @{MaindivCount = 1;}
+                            @foreach (var item in Model.TopDomainByWorth)
+                            {
+                                if (MaindivCount == 1)
+                                {
+                                @Html.Raw("<tr>")
+                                }
+                                MaindivCount += 1;
+                               
+                                @Html.Raw("<td style=\"width: 20px;\"><img src=\"https://www.google.com/s2/favicons?domain_url=http://" + item.domainUrl + "\" width=\"16\" height=\"16\"></td>")
+                                @Html.Raw("<td><small><a href=\"" + CommanUtilities.GetSubDomainUrl(item.domainUrl) + "" + "\">" + item.domainUrl + "</a></small></td>")
+                                if (MaindivCount == 4)
+                                {
+                                @Html.Raw("</tr>")
+                                    MaindivCount = 1;
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <h3 class="section-title">What is mrsiteprice.com</h3>
+                <p>mrsiteprice.com is a free website worth calculator, domain value estimator and website traffic estimator tool. </p>
+                <p>mrsiteprice.com helps to calculate website price and domain value. It's not easy to calculate and estimate a website worth(not the business price) exactly. so MRSitePrice.com can not guarantee that these information are 100% accurate</p>
+                <p>To estimate the worth of a website, MRSitePrice.com use public traffic ranking data such as Moz, Google, Yahoo, Bing, Social Signals (e.g. Facebook, Google+, etc), we then combine that with Alexa Rank traffic rank statistics, advertising revenue (real or potential) and use a complex algorithm to estimate the value of a website.</p>
+                <h6>MRSitePrice.com domain worth/website value calculator algorithm are based on =></h6>
+                <ul>
+                    <li>website traffic estimator, estimated daily unique view => Estimated daily unique visitors we use serval sources like Alexa, Google Ad Planner etc... It is not %100 correct but with our tests it is very proximate for most of the websites.</li>
+                    <li>estimated daily advertisement income => We use our traffic estimation algorithm to calculate potential advertising revenue of a website based on traffic volumes. We recognize that every site is different and that some sites, such as ecommerce websites, may also make revenue selling goods, it would be impossible for us to know what that revenue might be. We simply show the real or potential revenue of a website that participates in display advertising.</li>
+                    <li>website worth calculator => We use public traffic ranking data such as Moz, Google, Yahoo, Bing, Social Signals (e.g. Facebook, Google+, etc), we then combine that with Alexa Rank traffic rank statistics, advertising revenue (real or potential) and use a complex algorithm to estimate the value of a website.We recognize that it would be impossible for any website algorithm to be able to calculate the value of a website with 100% accuracy. However, we've been doing this for a long time and strive to be able to calculate the value of any website to a reasonable degree of accuracy.</li>
+                </ul>
+                <h3 class="section-title">Recently Analyzed websites</h3>
+                @if (BlockService.IsAllowGoogleAdsence)
+                {
+                    <div class="google-ads text-center">
+                        @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                    </div>
+                }
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped table-condensed border_bottom marginBottom_none">
+                        <thead>
+                            <tr>
+                                <th colspan="2">Website</th>
+                                <th>Alexa Rank</th>
+                                <th>Worth</th>
+                                <th>Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{MaindivCount = 1;}
+                            @foreach (var item in Model.RecentlyAnalyzeWebsite.OrderBy(d => d.RecentlyAddDate))
+                            {    
+                                <tr>
+                                    <td style="width: 20px;">
+                                        <img src="https://www.google.com/s2/favicons?domain_url=http://@item.domainUrl" width="16" height="16"></td>
+                                    <td><small><a href="@CommanUtilities.GetSubDomainUrl(item.domainUrl)">@item.domainUrl</a></small></td>
+                                    <td>@item.alexaRank</td>
+                                    <td>@item.worthPrice</td>
+                                    <td>@item.RecentlyAddDate</td>
+                                </tr>                           
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            @if (BlockService.IsAllowGoogleAdsence)
+            {
+                <div class="col-sm-4 google-ads text-center">
+                    @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                </div>
+            }
+            <div id="newsletter" class="col-sm-4">
+                @Html.Action("Newsletter", "home")
+            </div>
+            @if (BlockService.IsAllowGoogleAdsence)
+            {
+                <div class="col-sm-4 google-ads text-center">
+                    @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                </div>
+            }
+            <div class="col-sm-4">
+                <h2 class="section-title">Recently Viewed Website</h2>
+                <ul class="list-group">
+                    @foreach (var item in Model.RecentlyViewedWebsite.OrderBy(d => d.RecentlyAddDate))
+                    { 
+                        <li class="list-group-item">
+                            <a href="@CommanUtilities.GetSubDomainUrl(item.domainUrl)">@item.domainUrl</a>
+                            <span class="badge">@item.RecentlyAddDate</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+

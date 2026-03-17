@@ -1,0 +1,1510 @@
+﻿@using mrsiteprice.Website.Model;
+@model mrsiteprice.Model.SeoMain
+@using mrsiteprice.UtillityLibrary;
+@{ BlockService BlockService = Session["WhatPerMissionHas"] as BlockService;}
+@{
+    if (string.IsNullOrEmpty(Model.MetaTags.Title))
+    {
+        Model.MetaTags.Title = "NA";
+    }
+    if (!string.IsNullOrEmpty(Model.MetaTags.Description))
+    {
+        if (Model.MetaTags.Description == "NA")
+        {
+            Model.MetaTags.Description = "";
+        }
+    }
+    string[] RemoveStrFromTitle = new string[] { "Navigation Canceled", "Index of /", "403 - Forbidden Error", "HTTP 400 Bad Request" };
+    string RemoveStrFromTitleResult = RemoveStrFromTitle.FirstOrDefault<string>(s => Model.MetaTags.Title.ToString().Contains(s));
+    switch (RemoveStrFromTitleResult)
+    {
+        case null:
+            break;
+        default:
+            Model.MetaTags.Title = "NA";
+            break;
+    }
+    Model.HostName = Model.HostName.First().ToString().ToUpper() + String.Join("", Model.HostName.Skip(1));
+    ViewBag.faviconUrl = "https://www.google.com/s2/favicons?domain_url=" + Model.HostName;
+    ViewBag.Title = Model.HostName + " estimated worth is " + Model.WebsitePriceShort;
+    ViewBag.Description = Model.HostName + " estimated website worth and domain value is " + Model.WebsitePriceShort + ". How much is your website worth? mrsiteprice is a free website worth calculator and domain value estimator tool.";
+    ViewBag.Author = "Ankit Aggarwal";
+    ViewBag.ReferrerMode = ReferrerMode.OriginWhenCrossOrigin;
+    ViewBag.TwitterCard = new SummaryLargeImageTwitterCard("http://free.pagepeeker.com/v2/thumbs.php?size=x&url=" + Model.HostName);
+    string OpenGraphTitle = "You Will Be Shocked To Know The Estimated Website Worth Of The " + Model.HostName.First().ToString().ToUpper() + String.Join("", Model.HostName.Skip(1)) + ".";
+    string OpenGraphDesc = "";
+    if (Model.WhoisCustomData.domainAge.years < 50 && Model.WhoisCustomData.domainAge.years > 0)
+    {
+        OpenGraphDesc += "It is approx " + Model.WhoisCustomData.domainAge.years + " years Old ";
+        OpenGraphDesc += "and estimated website worth is approx " + Model.WebsitePriceShort;
+    }
+    else
+    {
+        OpenGraphDesc += "It's approx. worth is " + Model.WebsitePriceShort;
+        if (Model.alexa.TrafficRank > 0)
+        {
+            OpenGraphDesc += " and alexa rank is" + Model.alexa.TrafficRank;
+        }
+    }
+    OpenGraphDesc += ".";
+    ViewBag.OpenGraph = new OpenGraphArticle(OpenGraphTitle,
+    new OpenGraphImage(Url.AbsoluteContent("http://free.pagepeeker.com/v2/thumbs.php?size=x&url=" + Model.HostName)) { Height = 315, Type = ContentType.Png, Width = 600 })
+    {
+        Determiner = OpenGraphDeterminer.Blank,
+        SiteName = Application.Name,
+        Description = OpenGraphDesc,
+        FacebookApplicationId = "819344051556173"
+    };
+    List<string> _WhoisText = new List<string>();
+    if (Model.whois != null)
+    {
+        if (Model.whois.Text != null)
+        {
+            foreach (var item in Model.whois.Text)
+            {
+                string[] keys = new string[] { "Domain Name:", "Creation Date:", "Update Date:", "Registrar:", "Registrar Abuse Contact Email:", "Registrant Name:", "Registrant Organization:", "Registrant Street:", "Registrant City:", "Registrant State/Province:", "Registrant Postal Code:", "Registrant Country:", "Registrant Phone:", "Registrant Email:", "Name Server:" };
+                string sKeyResult = keys.FirstOrDefault<string>(s => item.ToString().Contains(s));
+
+                switch (sKeyResult)
+                {
+                    case null:
+                        break;
+                    default:
+                        _WhoisText.Add(item.ToString());
+                        break;
+                }
+            }
+        }
+    }
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section head{
+}
+@section Topscripts{
+    @if (Model.GooglePageSpeed != null)
+    {
+        <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    }
+}
+@section Botomscripts{
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("ul.nav li a[href^='#']").click(function () {
+                $("html, body").stop().animate({
+                    scrollTop: $($(this).attr("href")).offset().top
+                }, 400);
+            });
+        });
+    </script>
+    @if (Model.GooglePageSpeed != null)
+    {
+        <script type="text/javascript">
+            google.charts.load('current', { 'packages': ['corechart'] });
+            google.charts.setOnLoadCallback(drawResourcesChart);
+            google.charts.setOnLoadCallback(drawHomeLinksAnalysisChart);
+            function drawResourcesChart() {
+                var data = new google.visualization.DataTable();
+                data.addColumn('string', 'Resource Name');
+                data.addColumn('number', 'Size');
+                data.addRows(
+                    [
+                           ['JavaScript (@Model.GooglePageSpeed.pageStats.javascriptResponseBytes KB)', @Model.GooglePageSpeed.pageStats.javascriptResponseBytes],
+                               ['HTML (@Model.GooglePageSpeed.pageStats.htmlResponseBytes KB)', @Model.GooglePageSpeed.pageStats.htmlResponseBytes],
+                               ['Images (@Model.GooglePageSpeed.pageStats.imageResponseBytes KB)', @Model.GooglePageSpeed.pageStats.imageResponseBytes],
+                               ['CSS (@Model.GooglePageSpeed.pageStats.cssResponseBytes KB)', @Model.GooglePageSpeed.pageStats.cssResponseBytes]
+                    ]);
+                var options = {
+                    chartArea: { left: 15, top: 15, width: "100%", height: "80%" },
+                    width: 300,
+                    height: 150,
+                    legend: { position: 'left', alignment: 'center', textStyle: { fontSize: 9 } },
+                    tooltip: { text: 'value' },
+                    'backgroundColor': 'transparent',
+                    'title': 'Page Resources Brackdown',
+                    sliceVisibilityThreshold: 0
+                };
+                var chart = new google.visualization.PieChart(document.getElementById('resources_chart'));
+                chart.draw(data, options);
+            }
+
+            function drawHomeLinksAnalysisChart() {
+                var data = google.visualization.arrayToDataTable([
+
+                    ['Link Type', 'Total Links', 'No-Follow Links'],
+
+                    ['Internal Links', @Model.MetaTags.TotalInternalLinks, @Model.MetaTags.TotalNoFollowLinks],
+
+                        ['External Links', @Model.MetaTags.TotalExternalLinks, 0]
+                ]);
+                var options = {
+                    chartArea: { left: 40, width: "80%" },
+                    width: 265,
+                    height: 150,
+                    'backgroundColor': 'transparent',
+                    'title': 'Homepage Links Analysis',
+                    legend: { position: 'top', alignment: 'start' }
+                };
+                var chart = new google.visualization.ColumnChart(document.getElementById('home_links_chart'));
+                chart.draw(data, options);
+            }
+        </script>
+    }
+}
+
+<nav id="NavBtm" class="navbar navbar-default navbar-fixed-bottom navbar-custom" style="font-size: 10px; font-weight: normal; padding: 0 0;">
+    <div class="container">
+        <ul class="nav navbar-nav navbar-left">
+            <li class="page-scroll">
+                <a href="#WEBSITEANALYSIS" onclick="javascript:return false;">Website Analysis</a>
+            </li>
+            <li class="page-scroll">
+                <a href="#DOMAININFO" onclick="javascript:return false;">Domain Info</a>
+            </li>
+            <li class="page-scroll">
+                <a href="#SAFETYINFO" onclick="javascript:return false;">Safty Info</a>
+            </li>
+            <li class="page-scroll">
+                <a href="#SOCIALMEDIA" onclick="javascript:return false;">Social Media</a>
+            </li>
+            <li class="page-scroll">
+                <a href="#SEARCHENGIN" onclick="javascript:return false;">Search Engine</a>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+<header>
+    <div class="container" id="maincontent" tabindex="-1">
+        @if (BlockService.IsAllowGoogleAdsence)
+        {
+            <div class="google-ads text-center">
+                @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+            </div>
+        }
+        <h1 class="name"><i class="fa fa-quote-left"></i>&nbsp;<code>@Model.HostName Website Worth <strong>$@string.Format("{0:C}", Model.WebsitePrice.ToString("#,##0"))</strong>  US Dollars.</code>&nbsp;<i class="fa fa-quote-right"></i></h1>
+        <hr class="star-light">
+        <div class="row">
+            <div class="col-md-3" style="position: relative; overflow: hidden;">
+                @if (BlockService.IsAllowGoogleAdsence)
+                {
+                    <div class="google-ads text-center">
+                        @RenderPage("~/Views/Shared/GoogleAdsManual.cshtml")
+                    </div>
+                }
+                <ul>
+                    @if (!string.IsNullOrEmpty(Model.WhoisCustomData.RegiName))
+                    {
+                        if (!string.IsNullOrEmpty(Model.WhoisCustomData.RegiName))
+                        {
+                        <li><i class="fa fa-user"></i>@Html.Raw(Model.WhoisCustomData.RegiName.Trim())</li>
+                        }
+                        if (!string.IsNullOrEmpty(Model.WhoisCustomData.RegiEmail))
+                        {
+                        <li><i class="fa fa-envelope"></i><a href="mailto:@Model.WhoisCustomData.RegiEmail">@Html.Raw(Model.WhoisCustomData.RegiEmail.Trim())</a></li>
+                        }
+                        if (!string.IsNullOrEmpty(Model.WhoisCustomData.RegiAddress))
+                        {
+                        <li><i class="fa fa-map-marke"></i>@Html.Raw(Model.WhoisCustomData.RegiAddress.Trim())</li>
+                        }
+                        if (!string.IsNullOrEmpty(Model.WhoisCustomData.RegiMobile))
+                        {
+                        <li><i class="fa fa-phone"></i>@Html.Raw(Model.WhoisCustomData.RegiMobile.Trim())</li>
+                        }
+                    }
+                    @if (Model.GooglePageSpeed != null)
+                    {
+                        <li><b>Google PageSpeed Score</b></li>
+                        <li>
+                            <div class="pagespeed">
+                                <div title="Pagespeed Score" class="value">
+                                    @if (Model.GooglePageSpeed.score <= 0)
+                                    {
+                                        <text>NA</text>
+                                    }
+                                    else
+                                    {
+                                        @Model.GooglePageSpeed.score.ToString()
+                                    }
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <div class="row">
+                    <div class="col-sm-10">
+                        <b>@Model.HostName worth calculated at @Model.LastUpdateDate.Trim() </b>
+                    </div>
+                    <div class="col-sm-2">
+                        @if (Model.EligibleForUpdate)
+                        {
+                            <a rel="nofollow" href="http://www.mrsiteprice.com/calculate-site/@Model.HostName/" title="Click here to update @Model.HostName worth.."><i class="fa fa-refresh fa-2x"></i></a>
+                        }
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12" style="display: table;">
+                        <div style="vertical-align: middle; display: table-cell;">
+                            <p style="text-align: justify;">
+                                @{ var Description = "";
+                                   if (Model.MetaTags.Description.Length > 30)
+                                   {
+                                       Description += Model.MetaTags.Description + "<br/><br/>";
+                                   }
+                                   if (Model.WhoisCustomData.domainAge.years < 50)
+                                   {
+                                       Description += "<code>" + Model.HostName + "</code>" + " is " + "<code>" + Model.WhoisCustomData.domainAge.years + " years ," + Model.WhoisCustomData.domainAge.months + " month or ";
+                                       Description += Model.WhoisCustomData.domainAge.days + " days old. " + "</code>";
+                                   }
+                                   if (Model.Extension != "")
+                                   {
+                                       Description += " This domain having " + "<b> <a href='" + Url.AbsoluteRouteUrl(HomeControllerRoute.GetDomainByExtension, new { extension = Model.Extension.Trim() }) + "' >." + Model.Extension + "</a></b> extension.";
+                                   }
+                                   if (Model.alexa.TrafficRank > 0)
+                                   {
+                                       Description += Model.HostName + " has a global alexa rank " + "<code>" + Model.alexa.TrafficRank + "</code>" + " in the world. Alexa rank delta is " + "<code>" + Model.alexa.RankDelta + "</code>" + " and alexa reach rank is " + "<code>" + Model.alexa.ReachRank + "</code>" + ". ";
+                                   }
+                                   else
+                                   {
+                                       Description += Model.HostName + " yet not have any global alexa rank in the world means this website is not applicable for alexa rank till date " + "<code>" + Model.LastUpdateDate.Trim() + "</code>";
+                                   }
+                                   if (!string.IsNullOrEmpty(Model.IPAddress))
+                                   {
+                                       Description += " This website server IP adress is " + "<code>" + Model.IPAddress + "</code>" + " .";
+                                   }
+                                   string WebsiteLocation = (string.IsNullOrEmpty(Model.WebsiteHostLocation.city) ? "" : (Model.WebsiteHostLocation.city.ToLower() == "unknown" ? "" : Model.WebsiteHostLocation.city + ", ")) + (string.IsNullOrEmpty(Model.WebsiteHostLocation.region_name) ? "" : (Model.WebsiteHostLocation.region_name.ToLower() == "unknown" ? "" : Model.WebsiteHostLocation.region_name + ", ")) + (string.IsNullOrEmpty(Model.WebsiteHostLocation.country_name) ? "" : (Model.WebsiteHostLocation.country_name.ToLower() == "unknown" ? "" : Model.WebsiteHostLocation.country_name + ", "));
+                                   if (!string.IsNullOrEmpty(WebsiteLocation.Trim()))
+                                   {
+                                       WebsiteLocation = WebsiteLocation.Trim();
+                                       WebsiteLocation = WebsiteLocation.EndsWith(",") ? WebsiteLocation.Substring(0, WebsiteLocation.Length - 1) + "." : WebsiteLocation + ".";
+                                       Description += " This website is hosted in " + "<code>" + WebsiteLocation + "</code>";
+                                   }
+                                   if (Convert.ToInt64(Model.GoogleIndex) > 0)
+                                   {
+                                       Description += " Google have index total " + "<code>" + string.Format("{0:C}", Convert.ToInt64(Model.GoogleIndex).ToString("#,##0")) + "</code>" + " pages for this website.";
+                                   }
+                                   else
+                                   {
+                                       Description += " This website any page is not index by google. <a href='#'> Submit this website to google webmaster</a> for improve google index. ";
+                                   }
+                                   Description += " This website is estimated worth of $" + "<code>" + string.Format("{0:0}", Model.WebsitePrice) + "</code>" + " and have a ";
+                                   Description += "daily income of around " + "<code>" + string.Format("{0:C}", Model.EstimatorUniqueData.EstimatedDailyAdsRevenue) + "</code>" + ".";
+                                   if (Model.MetaTags.GoogleAdsenseId.Trim() != "")
+                                   {
+                                       Description += " Further more this website is monetizing from Google Adsense. Google Adsense Publisher Id " + "<code>" + Model.MetaTags.GoogleAdsenseId + "</code>";
+                                   }
+                                   Description += " It recived daily " + "<code>" + string.Format("{0:C}", Model.EstimatorUniqueData.EstimatedDailyAdsRevenue.ToString("#,##0")) + ", monthly " + string.Format("{0:C}", Model.EstimatorUniqueData.EstimatedUniqueMonthlyVisitors.ToString("#,##0")) + ", yearly " + string.Format("{0:C}", Model.EstimatorUniqueData.EstimatedUniqueYearlyVisitors.ToString("#,##0")) + " unique visitors." + "</code>";
+                                   if (Model.SiteAdviceGoogle == "safe")
+                                   {
+                                       Description += " No active threats were reported recently by users,";
+                                       Description += "<img alt='" + Model.HostName + " No active threats were reported recently by users' src='" + Url.AbsoluteContent("~//Content/images/green.png") + "'><span class='label label-success'>It is SAFE to browse.</span>";
+                                   }
+                                   else if (Model.SiteAdviceMcafee == "safe")
+                                   {
+                                       Description += " No active threats were reported recently by users,";
+                                       Description += "<img alt='" + Model.HostName + " No active threats were reported recently by users' src='" + Url.AbsoluteContent("~//Content/images/green.png") + "'><span class='label label-success'>It is SAFE to browse.</span>";
+                                   }
+                                   else if (Model.SiteAdviceAvg == "safe")
+                                   {
+                                       Description += " No active threats were reported recently by users,";
+                                       Description += "<img alt='" + Model.HostName + " No active threats were reported recently by users' alt='" + Model.HostName + " No active threats were reported recently by users' src='" + Url.AbsoluteContent("~//Content/images/green.png") + "'><span class='label label-success'>It is SAFE to browse.</span>";
+                                   }
+                                   else if (Model.SiteAdviceNorton == "safe")
+                                   {
+                                       Description += " No active threats were reported recently by users,";
+                                       Description += "<img alt='" + Model.HostName + " No active threats were reported recently by users' src='" + Url.AbsoluteContent("~//Content/images/green.png") + "'><span class='label label-success'>It is SAFE to browse.</span>";
+                                   }
+                                   else
+                                   {
+                                       if (Model.SiteAdviceMcafee == "caution")
+                                       {
+                                           Description += " According Mcafee Site Advicery active threats were reported,";
+                                           Description += "<img alt='" + Model.HostName + " According Mcafee Site Advicery active threats were reported' src='" + Url.AbsoluteContent("~//Content/images/red.png") + "'><span class='label label-danger'>It is not SAFE to browse.</span>";
+                                       }
+                                       else if (Model.SiteAdviceAvg == "warning" || Model.SiteAdviceAvg == "caution")
+                                       {
+                                           Description += " According AVG Site Advicery active threats were reported,";
+                                           Description += "<img alt='" + Model.HostName + " According AVG Site Advicery active threats were reported' src='" + Url.AbsoluteContent("~//Content/images/red.png") + "'><span class='label label-danger'>It is not SAFE to browse.</span>";
+                                       }
+                                       else if (Model.SiteAdviceNorton == "warning" || Model.SiteAdviceNorton == "caution")
+                                       {
+                                           Description += " According Norton Site Advicery active threats were reported,";
+                                           Description += " <span class='label label-danger'>It is not safe to browse <i class='glyphicon glyphicon-remove'></i></span> .";
+                                           Description += "<img alt='" + Model.HostName + " According Norton Site Advicery active threats were reported' src='" + Url.AbsoluteContent("~//Content/images/red.png") + "'><span class='label label-danger'>It is not SAFE to browse.</span>";
+                                       }
+                                   }
+                                   if (Model.GooglePageSpeed.score >= 90)
+                                   {
+                                       Description += " This website speed test score " + "<code>" + Model.GooglePageSpeed.score + "% out of 100%. This is great for this website seo." + "</code>";
+                                   }
+                                   else if (Model.GooglePageSpeed.score >= 70)
+                                   {
+                                       Description += " This website speed test score " + "<code>" + Model.GooglePageSpeed.score + "% out of 100%. This is good for this website seo." + "</code>";
+                                   }
+                                   else if (Model.GooglePageSpeed.score >= 50)
+                                   {
+                                       Description += " This website speed test score " + "<code>" + Model.GooglePageSpeed.score + "% out of 100%. This is ok for this website seo." + "</code>";
+                                   }
+                                   else
+                                   {
+                                       Description += " This website speed test score " + "<code>" + Model.GooglePageSpeed.score + "% out of 100%. This is bed for this website seo." + "</code>";
+                                   }
+                                }
+                                @Html.Raw(Description.Trim())
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="col-md-12">
+                    @if (Model.GooglePageSpeed != null)
+                    {
+                        <div id="resources_chart" class="text-center border_wrapper resources_chart">
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center border_wrapper resources_chart">
+                            <p class="text-danger">
+                                <b>Not Applicable</b>
+                            </p>
+                        </div>
+                    }
+                </div>
+                <div class="col-md-12">
+                    @if (Model.GooglePageSpeed != null)
+                    {
+                        <div id="home_links_chart" class="text-center border_wrapper resources_chart">
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center border_wrapper resources_chart">
+                            <p class="text-danger">
+                                <b>Not Applicable</b>
+                            </p>
+                        </div>
+                    }
+                </div>
+                @* </div>*@
+            </div>
+        </div>
+    </div>
+</header>
+<div class="container">
+    <div class="row">
+        @* <div id="sideNav" class="col-xs-2">
+            <ul class="nav nav-tabs">
+                <li class="page-scroll"><a href="#WEBSITEANALYSIS" onclick="javascript:return false;">Website Analysis</a></li>
+                <li class="page-scroll"><a href="#DOMAININFO" onclick="javascript:return false;">Domain Info</a></li>
+                <li class="page-scroll"><a href="#SAFETYINFO" onclick="javascript:return false;">Safty Info</a></li>
+                <li class="page-scroll"><a href="#SOCIALMEDIA" onclick="javascript:return false;">Social Media</a></li>
+                <li class="page-scroll"><a href="#SEARCHENGIN" onclick="javascript:return false;">Search Engine</a></li>
+            </ul>
+        </div>*@
+        <div class="col-md-8">
+            <section class="panel-group" id="WEBSITEANALYSIS">
+                @if (Model.MetaTags != null)
+                {
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#WEBSITEANALYSIS" href="#collapse1">Website information</a>
+                            </h4>
+                        </div>
+                        <div id="collapse1" class="panel-collapse collapse in">
+                            <div class="panel-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover table-striped table-condensed">
+                                        <tr>
+                                            <td>Domain:</td>
+                                            <td>
+                                                @Model.HostName.Trim()
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Title:</td>
+                                            <td>
+                                                @if (string.IsNullOrEmpty(Model.MetaTags.Title))
+                                                {
+                                                    <span class="label label-default">Not Applicable</span>
+                                                }
+                                                else
+                                                {
+                                                    @Model.MetaTags.Title.Trim()
+                                                }
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Description:</td>
+                                            <td>
+                                                @if (string.IsNullOrEmpty(Model.MetaTags.Description))
+                                                {
+                                                    <span class="label label-default">Not Applicable</span>
+                                                }
+                                                else
+                                                {
+                                                    @Model.MetaTags.Description.Trim()
+                                                }
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Keywords:</td>
+                                            <td>
+                                                @if (string.IsNullOrEmpty(Model.MetaTags.Keyword))
+                                                {
+                                                    <span class="label label-default">Not Applicable</span>
+                                                }
+                                                else
+                                                {
+                                                    @Model.MetaTags.Keyword.Trim()
+                                                }
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Domain&nbsp;Age:</td>
+                                            <td>
+                                                @Model.WhoisCustomData.domainAge.years years, @Model.WhoisCustomData.domainAge.months months and @Model.WhoisCustomData.domainAge.days days.
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                @if (@Model.WebsiteHostLocation != null)
+                {
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#WEBSITEANALYSIS" href="#collapse2">Website Hosted Server Information</a>
+                            </h4>
+                        </div>
+                        <div id="collapse2" class="panel-collapse collapse">
+                            <div class="panel-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover table-striped table-condensed">
+                                        <tr>
+                                            <td>
+                                                <div style="position: relative; overflow: hidden;">
+                                                    <div id="contacts_map" class="map_canvas">
+                                                        <img alt="Website Hosted Server Information for @Model.HostName" src="https://maps.googleapis.com/maps/api/staticmap?center=@Model.WebsiteHostLocation.latitude,@Model.WebsiteHostLocation.longitude&zoom=10&size=380x380&key=AIzaSyAauLD9CE6XIEc6KINeKEwXE4yeSPdp6nM">
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <table class="table table-hover table-striped table-condensed">
+                                                    <tr>
+                                                        <td><b>Hosted IP Address:</b></td>
+                                                        <td>
+                                                            <span class="label label-success">@Model.IPAddress.Trim()</span>
+                                                            @if (!string.IsNullOrEmpty(Model.IPAddress))
+                                                            {
+                                                                <a href="http://www.mrsiteprice.com/website-hosted-ip/@Model.IPAddress.Trim()/" title="View Websites Hosted on this IP Address">
+                                                                    <img alt="IP Address More" src="http://www.mrsiteprice.com/Content/images/more.gif" alt="more">
+                                                                </a>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Hosted Country:</b></td>
+                                                        <td>
+                                                            <span class="label label-success" title="@Model.WebsiteHostLocation.country_name">@Model.WebsiteHostLocation.country_name.ToUpper().Trim()</span>
+                                                            @if (!string.IsNullOrEmpty(Model.WebsiteHostLocation.country_name_url_slug))
+                                                            {
+                                                                <a rel="nofollow" href="http://www.mrsiteprice.com/website-hosted-country/@Model.WebsiteHostLocation.country_name_url_slug/" title="View Websites Hosted in this Country">
+                                                                    <img alt="Country More" src="http://www.mrsiteprice.com/Content/images/more.gif">
+                                                                </a>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Hosted Region:</b></td>
+                                                        <td>
+                                                            <span class="label label-success" title="@Model.WebsiteHostLocation.region_name">@Model.WebsiteHostLocation.region_name.Trim()</span>
+                                                            @if (!string.IsNullOrEmpty(Model.WebsiteHostLocation.region_name_url_slug))
+                                                            {
+                                                                <a rel="nofollow" href="http://www.mrsiteprice.com/website-hosted-region/@Model.WebsiteHostLocation.region_name_url_slug/" title="View Websites Hosted in this Region">
+                                                                    <img alt="Hosted Region More" src="http://www.mrsiteprice.com/Content/images/more.gif" alt="more">
+                                                                </a>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Hosted City:</b></td>
+                                                        <td>
+                                                            <span class="label label-success" title="@Model.WebsiteHostLocation.city">@Model.WebsiteHostLocation.city.Trim()</span>
+                                                            @if (!string.IsNullOrEmpty(Model.WebsiteHostLocation.city_url_slug))
+                                                            {
+                                                                <a rel="nofollow" href="http://www.mrsiteprice.com/website-hosted-city/@Model.WebsiteHostLocation.city_url_slug/" title="View Websites Hosted in this City">
+                                                                    <img alt="Hosted City More" src="http://www.mrsiteprice.com/Content/images/more.gif" alt="more">
+                                                                </a>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Location Latitude:</b></td>
+                                                        <td><span class="label label-success">@Model.WebsiteHostLocation.latitude.Trim()</span></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td><b>Location Longitude:</b></td>
+                                                        <td><span class="label label-success">@Model.WebsiteHostLocation.longitude.Trim()</span></td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">
+                            <a data-toggle="collapse" data-parent="#WEBSITEANALYSIS" href="#collapse3">Website Speed Test</a>
+                        </h4>
+                    </div>
+                    <div id="collapse3" class="panel-collapse collapse">
+                        <div class="panel-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-striped table-condensed">
+                                    <tr>
+                                        <td></td>
+                                        <td>Total number of css file resources: @Model.GooglePageSpeed.pageStats.numberCssResources</td>
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td>Total number of Js file resources: @Model.GooglePageSpeed.pageStats.numberJsResources</td>
+                                    </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td>
+                                            @if (Model.GooglePageSpeed.score >= 90)
+                                            {
+                                                <span class="label label-success">your website speed test score @Model.GooglePageSpeed.score% out of 100%. This is great for your website seo.
+                                                </span>
+                                            }
+                                            else if (Model.GooglePageSpeed.score >= 70)
+                                            {
+                                                <span class="label label-success">your website speed test score @Model.GooglePageSpeed.score% out of 100%. This is good for your website seo.
+                                                </span>
+                                            }
+                                            else if (Model.GooglePageSpeed.score >= 50)
+                                            {
+                                                <span class="label label-info">your website speed test score @Model.GooglePageSpeed.score% out of 100%. This is ok for your website seo.
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-danger">your website speed test score @Model.GooglePageSpeed.score% out of 100%. This is bed for your website seo. You should improve your website speed
+                                                </span>
+                                            }
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @if (Model.MetaTags != null)
+                {
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#WEBSITEANALYSIS" href="#collapse5">Website Inpage Analysis</a>
+                            </h4>
+                        </div>
+                        <div id="collapse5" class="panel-collapse collapse">
+                            <div class="panel-body">
+                                <div class="table-responsive">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover table-striped table-condensed">
+                                            <tr>
+                                                <td>H1 Headings:</td>
+                                                <td>
+                                                    @if (Model.MetaTags.TotalH1 == 1)
+                                                    {
+                                                        <span class="label label-success">@Model.MetaTags.TotalH1</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="label label-danger" data-toggle="tooltip" title="Hooray!">Not Applicable</span>
+                                                    }
+                                                </td>
+                                                <td>H2 Headings:</td>
+                                                <td>
+                                                    @if (Model.MetaTags.TotalH2 > 0)
+                                                    {
+                                                        <span class="label label-success">@Model.MetaTags.TotalH2</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="label label-default">Not Applicable</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>H3 Headings:</td>
+                                                <td>
+                                                    @if (Model.MetaTags.TotalH3 > 0)
+                                                    {
+                                                        <span class="label label-success">@Model.MetaTags.TotalH3</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="label label-default">Not Applicable</span>
+                                                    }
+                                                </td>
+                                                <td>H4 Headings:</td>
+                                                <td>
+                                                    @if (Model.MetaTags.TotalH4 > 0)
+                                                    {
+                                                        <span class="label label-success">@Model.MetaTags.TotalH4</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="label label-default">Not Applicable</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>H5 Headings:</td>
+                                                <td>
+                                                    @if (Model.MetaTags.TotalH5 > 0)
+                                                    {
+                                                        <span class="label label-success">@Model.MetaTags.TotalH5</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="label label-default">Not Applicable</span>
+                                                    }
+                                                </td>
+                                                <td>H6 Headings:</td>
+                                                <td>
+                                                    @if (Model.MetaTags.TotalH6 > 0)
+                                                    {
+                                                        <span class="label label-success">@Model.MetaTags.TotalH6</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="label label-default">Not Applicable</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Total IFRAMEs:</td>
+                                                <td>
+                                                    @if (Model.MetaTags.TotalIframe > 0)
+                                                    {
+                                                        <span class="label label-success">@Model.MetaTags.TotalIframe</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="label label-default">Not Applicable</span>
+                                                    }
+                                                </td>
+                                                <td>Total Images:</td>
+                                                <td>
+                                                    @if (Model.MetaTags.TotalImg > 0)
+                                                    {
+                                                        <span class="label label-success">@Model.MetaTags.TotalImg</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="label label-default">Not Applicable</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Google Adsense:</td>
+                                                <td>
+                                                    @if (!string.IsNullOrEmpty(Model.MetaTags.GoogleAdsenseId))
+                                                    {
+                                                        <span class="label label-success">@Model.MetaTags.GoogleAdsenseId</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="label label-default">Not Applicable</span>
+                                                    }
+                                                </td>
+                                                <td>Google Analytics:</td>
+                                                <td>
+                                                    @if (!string.IsNullOrEmpty(Model.MetaTags.GoogleAnalyticsId))
+                                                    {
+                                                        <span class="label label-success">@Model.MetaTags.GoogleAnalyticsId</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="label label-default">Not Applicable</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                @if (Model.HeadersAnalysis != null)
+                {
+                    if (Model.HeadersAnalysis.Count() > 1)
+                    {
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#WEBSITEANALYSIS" href="#collapse6">Website Header Analysis</a>
+                            </h4>
+                        </div>
+                        <div id="collapse6" class="panel-collapse collapse">
+                            <div class="panel-body">
+                                <div class="table-responsive">
+                                    @foreach (var item in Model.HeadersAnalysis)
+                                    {
+                                        try
+                                        {
+                                            if (!string.IsNullOrEmpty(item.Trim()))
+                                            {
+
+                                                if (item.Split(new string[] { "##" }, StringSplitOptions.None)[1].Trim() != string.Empty)
+                                                {
+                                        <p class="break-all">
+
+                                            @if (!string.IsNullOrEmpty(item.Split(new string[] { "##" }, StringSplitOptions.None)[0].ToString().Trim()))
+                                            {
+                                                <b>@Html.Raw(item.Split(new string[] { "##" }, StringSplitOptions.None)[0].ToString().Trim())</b><text>:</text>
+                                            }
+                                            @Html.Raw(item.Split(new string[] { "##" }, StringSplitOptions.None)[1].ToString().Trim())
+                                        </p>
+                                                }
+                                            }
+                                        }
+                                        catch
+                                        {
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    }
+                }
+                @if (Model.PingInfo != null)
+                {
+                    if (Model.PingInfo.Count() > 1)
+                    {
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#WEBSITEANALYSIS" href="#collapse7">Website Ping Info</a>
+                            </h4>
+                        </div>
+                        <div id="collapse7" class="panel-collapse collapse">
+                            <div class="panel-body">
+                                <div class="table-responsive">
+                                    @foreach (var item in Model.PingInfo)
+                                    {
+                                        try
+                                        {
+                                            if (!string.IsNullOrEmpty(item.Trim()))
+                                            {                                                
+                                        <p class="break-all">@Html.Raw(item)</p>
+                                            }
+                                        }
+                                        catch
+                                        {
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    }
+                }
+                @if (Model.TraceRoute != null)
+                {
+                    if (Model.TraceRoute.Count() > 1)
+                    {
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#WEBSITEANALYSIS" href="#collapse8">Weosite Trace Route Info</a>
+                            </h4>
+                        </div>
+                        <div id="collapse8" class="panel-collapse collapse">
+                            <div class="panel-body">
+                                <div class="table-responsive">
+                                    @foreach (var item in Model.TraceRoute)
+                                    {
+                                        try
+                                        {
+                                            if (!string.IsNullOrEmpty(item.Trim()))
+                                            {                                                
+                                        <p class="break-all">@Html.Raw(item)</p>
+                                            }
+                                        }
+                                        catch
+                                        {
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    }
+                }
+            </section>
+            @if (BlockService.IsAllowGoogleAdsence)
+            {
+                <div class="row google-ads text-center">
+                    <div class="col-xs-12">
+                        @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                    </div>
+                </div>
+            }
+            <section class="panel-group" id="DOMAININFO">
+                @if (_WhoisText != null)
+                {
+                    if (_WhoisText.Count > 0)
+                    {
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#DOMAININFO" href="#collapse9">Domain Information</a>
+                            </h4>
+                        </div>
+                        <div id="collapse9" class="panel-collapse collapse">
+                            <div class="panel-body">
+                                <div class="table-responsive">
+                                    @foreach (var item in _WhoisText)
+                                    {
+                                        try
+                                        {
+                                            if (!string.IsNullOrEmpty(item.Trim()))
+                                            {
+                                                if (item.Split(':')[1].Trim() != string.Empty)
+                                                {
+
+                                                    if (!string.IsNullOrEmpty(item.Split(':')[0].ToString().Trim()))
+                                                    {
+                                        <p class="break-all"><b>@Html.Raw(item.Split(':')[0].ToString().Trim())</b>:@Html.Raw(item.Split(':')[1].ToString().Trim())</p>
+                                                    }
+
+                                                }
+                                            }
+                                        }
+                                        catch
+                                        {
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    }
+                }
+                @if (Model.whois.Text != null)
+                {
+                    if (Model.whois.Text.Count > 0)
+                    {
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#DOMAININFO" href="#collapse17">Whois Full Lookup</a>
+                            </h4>
+                        </div>
+                        <div id="collapse17" class="panel-collapse collapse">
+                            <div class="panel-body">
+                                <div class="table-responsive">
+                                    @foreach (var item in Model.whois.Text)
+                                    {
+                                        try
+                                        {
+                               
+                                        @Html.Raw(item.ToString())
+                                        <br />
+                                        }
+                                        catch
+                                        {
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    }
+                }
+            </section>
+            <section class="panel-group" id="SAFETYINFO">
+                @if (Model.EstimatorUniqueData != null)
+                {
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">
+                                <a data-toggle="collapse" data-parent="#SAFETYINFO" href="#collapse10">Safety Information</a>
+                            </h4>
+                        </div>
+                        <div id="collapse10" class="panel-collapse collapse">
+                            <div class="panel-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover table-striped table-condensed">
+                                        <tr>
+                                            <td>Google Safe Browsing:</td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(Model.SiteAdviceGoogle))
+                                                {
+                                                    if (Model.SiteAdviceGoogle.ToLower() != "untested")
+                                                    {
+                                                    <span class="label label-success"><i class="glyphicon glyphicon-ok"></i></span>
+                                                    }
+                                                    else
+                                                    {
+                                                    <span class="label label-default">Untested</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="label label-default">Untested</span>
+                                                }
+                                            </td>
+                                            <td>Siteadvisor Rating:</td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(Model.SiteAdviceMcafee))
+                                                {
+                                                    if (Model.SiteAdviceMcafee == "caution")
+                                                    {
+                                                    <span class="label label-dange"><i class='glyphicon glyphicon-remove'></i></span>
+                                                    @Model.SiteAdviceMcafeeCategory                                                   
+                                                    }
+                                                    else if (Model.SiteAdviceMcafee.ToLower() != "untested")
+                                                    {
+                                                    <span class="label label-success"><i class="glyphicon glyphicon-ok"></i></span>
+                                                    @Model.SiteAdviceMcafeeCategory
+                                                    }
+                                                    else
+                                                    {
+                                                    <span class="label label-default">Untested</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="label label-default">Untested</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>WOT Child Safety:</td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(Model.SiteAdviceMyWot))
+                                                {
+                                                    if (Model.SiteAdviceMyWot.ToLower() != "untested")
+                                                    {
+                                                    <span class="label label-success"><i class="glyphicon glyphicon-ok"></i></span>
+                                                    }
+                                                    else
+                                                    {
+                                                    <span class="label label-default">Untested</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="label label-default">Untested</span>
+                                                }
+                                            </td>
+                                            <td>Avg Rating:
+                                            </td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(Model.SiteAdviceAvg))
+                                                {
+                                                    if (Model.SiteAdviceAvg.ToLower() != "untested")
+                                                    {
+                                                    <span class="label label-success"><i class="glyphicon glyphicon-ok"></i></span>
+                                                    }
+                                                    else
+                                                    {
+                                                    <span class="label label-default">Untested</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="label label-default">Untested</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Norton Rating:</td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(Model.SiteAdviceNorton))
+                                                {
+                                                    if (Model.SiteAdviceNorton.ToLower() != "untested")
+                                                    {
+                                                    <span class="label label-success">@Model.SiteAdviceNorton</span>
+                                                    }
+                                                    else
+                                                    {
+                                                    <span class="label label-default">Untested</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="label label-default">Untested</span>
+                                                }
+                                            </td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </section>
+            <section class="panel-group" id="SOCIALMEDIA">
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">
+                            <a data-toggle="collapse" data-parent="#SOCIALMEDIA" href="#collapse11">Social Media</a>
+                        </h4>
+                    </div>
+                    <div id="collapse11" class="panel-collapse collapse">
+                        <div class="panel-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-striped table-condensed">
+                                    <tr>
+                                        <td><i class="fa fa-facebook"></i>&nbsp;Facebook Likes:</td>
+                                        <td>
+                                            @if (Model.facebook > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.facebook.ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                        <td><i class="fa fa-twitter"></i>&nbsp;Twitter Shares:</td>
+                                        <td>
+                                            @if (Model.twitter > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.twitter.ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                        <td><i class="fa fa-google-plus"></i>&nbsp;Google + Shares:</td>
+                                        <td>
+                                            @if (Model.google > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.google.ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="fa fa-pinterest"></i>&nbsp;Pinte Rest:</td>
+                                        <td>
+                                            @if (Model.pinterest > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.pinterest.ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                        <td><i class="fa fa-linkedin"></i>&nbsp;LinkedIn:</td>
+                                        <td>
+                                            @if (Model.linkedin > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.linkedin.ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                        <td><i class="fa fa-stumbleupon"></i>&nbsp;Stumble:</td>
+                                        <td>
+                                            @if (Model.stumbleupon > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.stumbleupon.ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="fa fa-reddit"></i>&nbsp;Reddit:</td>
+                                        <td>
+                                            @if (Model.reddit > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.reddit.ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                        <td><i class="fa fa-odnoklassniki"></i>&nbsp;Odnoklassniki:</td>
+                                        <td>
+                                            @if (Model.odnoklassniki > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.odnoklassniki.ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            @if (BlockService.IsAllowGoogleAdsence)
+            {
+                <div class="row google-ads text-center">
+                    <div class="col-xs-12">
+                        @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                    </div>
+                </div>
+            }
+            <section class="panel-group" id="SEARCHENGIN">
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">
+                            <a data-toggle="collapse" data-parent="#SEARCHENGIN" href="#collapse12">Alexa</a>
+                        </h4>
+                    </div>
+                    <div id="collapse12" class="panel-collapse collapse">
+                        <div class="panel-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-striped table-condensed">
+                                    <tr>
+                                        <td>
+                                            <h2>Alexa Traffic Rank</h2>
+                                            <div class="border_wrapper resources_chart">
+                                                <img class="alexa_image" alt="Alexa traffic rank for @Model.HostName" src="https://traffic.alexa.com/graph?w=260&amp;h=190&amp;o=f&amp;c=1&amp;y=t&amp;b=f5f5f5&amp;n=666666&amp;r=2y&amp;u=@Model.HostName">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <h2>Alexa Search Engine Traffic</h2>
+                                            <div class="border_wrapper resources_chart">
+                                                <img class="alexa_image" alt="Alexa Search Engine Traffic for @Model.HostName" src="https://traffic.alexa.com/graph?w=260&h=190&o=f&c=1&y=q&b=f5f5f5&n=666666&r=2y&u=@Model.HostName">
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">
+                            <a data-toggle="collapse" data-parent="#SEARCHENGIN" href="#collapse13">Site Visibility</a>
+                        </h4>
+                    </div>
+                    <div id="collapse13" class="panel-collapse collapse">
+                        <div class="panel-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-striped table-condensed">
+                                    <tr>
+                                        <td><i class="fa fa-google"></i>&nbsp;Google Index:</td>
+                                        <td>
+                                            @if (Convert.ToInt64(Model.GoogleIndex) > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Convert.ToInt64(Model.GoogleIndex).ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                        <td><i class="icon-bing"></i>&nbsp;Bing Index:</td>
+                                        <td>
+                                            @if (Convert.ToInt64(Model.BingIndex) > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Convert.ToInt64(Model.BingIndex).ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                        <td><i class="fa fa-amazon" aria-hidden="true"></i>&nbsp;Alexa Rank:</td>
+                                        <td>
+                                            @if (Model.alexa.TrafficRank > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Convert.ToInt64(Model.alexa.TrafficRank).ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">
+                            <a data-toggle="collapse" data-parent="#SEARCHENGIN" href="#collapse14">Majestic</a>
+                        </h4>
+                    </div>
+                    <div id="collapse14" class="panel-collapse collapse">
+                        <div class="panel-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-striped table-condensed">
+                                    <tr>
+                                        <td>
+                                            <h2>Majestic Backlink History Chart</h2>
+                                            <div class="border_wrapper resources_chart">
+                                                <img class="alexa_image" alt="Majestic Backlink History Chart for @Model.HostName" src="https://majestic.com/charts/backlinks-discovery-chart?d=@Model.HostName&w=340&h=150&entries=12&ctype=2">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <h2>Majestic Referring Domains Discovery Chart</h2>
+                                            <div class="border_wrapper resources_chart">
+                                                <img class="alexa_image" alt="Majestic Referring Domains Discovery Chart for @Model.HostName" src="https://majestic.com/charts/referring-domains-discovery?d=@Model.HostName&w=340&h=150&entries=12&ctype=2">
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">
+                            <a data-toggle="collapse" data-parent="#SEARCHENGIN" href="#collapse15">Estimated Website Traffic & Revenue</a>
+                        </h4>
+                    </div>
+                    <div id="collapse15" class="panel-collapse collapse">
+                        <div class="panel-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-striped table-condensed">
+                                    <tr>
+                                        <td><i class="fa fa-user"></i>&nbsp;Daily Unique Visitors:</td>
+                                        <td>
+                                            @if (Model.EstimatorUniqueData.EstimatedUniqueDailyVisitors > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.EstimatorUniqueData.EstimatedUniqueDailyVisitors.ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <i class="fa fa-eye"></i>&nbsp;Daily Total Page Views:
+                                        </td>
+                                        <td>
+                                            @if (Model.EstimatorUniqueData.EstimatedDailyPageViews > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.EstimatorUniqueData.EstimatedDailyPageViews.ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                        <td><i class="icon-rev-day"></i>&nbsp;Daily Ads Revenue:</td>
+                                        <td>
+                                            @if (Model.EstimatorUniqueData.EstimatedDailyAdsRevenue > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.EstimatorUniqueData.EstimatedDailyAdsRevenue)</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><i class="fa fa-user"></i>&nbsp;Monthly Unique Visitors:</td>
+                                        <td>
+                                            @if (Model.EstimatorUniqueData.EstimatedUniqueMonthlyVisitors > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.EstimatorUniqueData.EstimatedUniqueMonthlyVisitors.ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <i class="fa fa-eye"></i>&nbsp;Monthly Total Page Views:
+                                        </td>
+                                        <td>
+                                            @if (Model.EstimatorUniqueData.EstimatedMonthlyPageViews > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.EstimatorUniqueData.EstimatedMonthlyPageViews.ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                        <td><i class="icon-rev-month"></i>&nbsp;Monthly Ads Revenue:</td>
+                                        <td>
+                                            @if (Model.EstimatorUniqueData.EstimatedMonthlyAdsRevenue > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.EstimatorUniqueData.EstimatedMonthlyAdsRevenue)</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <i class="fa fa-user"></i>&nbsp;Yearly Unique Visitors:
+                                        </td>
+                                        <td>
+                                            @if (Model.EstimatorUniqueData.EstimatedUniqueYearlyVisitors > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.EstimatorUniqueData.EstimatedUniqueYearlyVisitors.ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <i class="fa fa-eye"></i>&nbsp;Yearly Total Page Views:
+                                        </td>
+                                        <td>
+                                            @if (Model.EstimatorUniqueData.EstimatedYearlyPageViews > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.EstimatorUniqueData.EstimatedYearlyPageViews.ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                        <td><i class="icon-rev-year" aria-hidden="true"></i>&nbsp;Yearly Ads Revenue:</td>
+                                        <td>
+                                            @if (Model.EstimatorUniqueData.EstimatedYearlyAdsRevenue > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Model.EstimatorUniqueData.EstimatedYearlyAdsRevenue)</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h4 class="panel-title">
+                            <a data-toggle="collapse" data-parent="#SEARCHENGIN" href="#collapse16">Backlinks</a>
+                        </h4>
+                    </div>
+                    <div id="collapse16" class="panel-collapse collapse">
+                        <div class="panel-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-striped table-condensed">
+                                    <tr>
+                                        <td><i class="fa fa-google"></i>&nbsp;Google Backlinks:</td>
+                                        <td>
+                                            @if (Model.GoogleBackLinks > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Convert.ToInt64(Model.GoogleBackLinks).ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                        <td><i class="icon-bing"></i>&nbsp;Bing Backlinks:</td>
+                                        <td>
+                                            @if (Convert.ToInt64(Model.BingIndex) > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Convert.ToInt64(Model.BingIndex).ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                        <td><i class="fa fa-amazon" aria-hidden="true"></i>&nbsp;Alexa Backlinks:</td>
+                                        <td>
+                                            @if (Model.alexa.RankDelta > 0)
+                                            {
+                                                <span class="label label-success">@string.Format("{0:C}", Convert.ToInt64(Model.alexa.RankDelta).ToString("#,##0"))</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="label label-default">Not Applicable</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="col-sm-4">
+            @Html.Action("CalculationWorthWidget", "home")
+        </div>
+        @if (BlockService.IsAllowGoogleAdsence)
+        {
+            <div class="col-md-4">
+                <div class="google-ads text-center">
+                    @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                </div>
+            </div>
+        }
+        <div id="newsletter" class="col-md-4">
+            @Html.Action("Newsletter", "home")
+        </div>
+        @if (BlockService.IsAllowGoogleAdsence)
+        {
+            <div class="col-md-4 google-ads text-center">
+                @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+            </div>
+        }
+        <div class="col-md-4">
+            <h2 class="section-title">Recently Viewed Website</h2>
+            <ul class="list-group">
+                @foreach (var item in (ViewBag.RecentlyAnalyzeWebsite as List<mrsiteprice.Website.Model.SeoWebsitesData>).OrderBy(d => d.RecentlyAddDate))
+                { 
+                    <li class="list-group-item">
+                        <a href="@CommanUtilities.GetSubDomainUrl(item.domainUrl)">@item.domainUrl</a>
+                        <span class="badge">@item.RecentlyAddDate</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

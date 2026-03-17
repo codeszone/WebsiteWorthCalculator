@@ -1,0 +1,194 @@
+﻿@using mrsiteprice.Website.Model;
+@{ BlockService BlockService = Session["WhatPerMissionHas"] as BlockService;}
+@model mrsiteprice.Model.ViewModel.HomePageViewModel
+@{
+    ViewBag.NoIndex = "yes";
+    ViewBag.faviconUrl = "http://www.mrsiteprice.com/favicon.ico";
+    ViewBag.Title = "Analyze Website";
+    ViewBag.Description = "Analyze Website";
+    ViewBag.Author = "Ankit Aggarwal";
+    ViewBag.ReferrerMode = ReferrerMode.OriginWhenCrossOrigin;
+    ViewBag.TwitterCard = new SummaryLargeImageTwitterCard("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png");
+    ViewBag.OpenGraph = new OpenGraphWebsite(
+        ViewBag.Title,
+        new OpenGraphImage("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png") { Height = 630, Type = ContentType.Png, Width = 1200 })
+    {
+        Determiner = OpenGraphDeterminer.Blank,
+        SiteName = Application.Name,
+        Description = ViewBag.Description
+    };
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section head{
+    @if (Model.isValidModel)
+    {
+        <link href="http://www.mrsiteprice.com/content/css/ui/ui.all.css" rel="stylesheet" />
+        <link href="http://www.mrsiteprice.com/content/css/ui/redmond/jquery-ui-1.10.3.custom.min.css" rel="stylesheet" />
+    }
+}
+@section Topscripts{
+    @if (Model.isValidModel)
+    {
+        @Scripts.Render("~/Scripts/ui.core.min.js")
+        @Scripts.Render("~/Scripts/ui.progressbar.min.js")
+        @Scripts.Render("~/Scripts/jquery.signalR-2.2.1.min.js")
+        @Scripts.Render("/signalr/hubs")
+        <script type="text/javascript" src="http://w.sharethis.com/button/buttons.js"></script>
+    }
+}
+@section Botomscripts
+{
+    @if (Model.isValidModel)
+    {
+        <script type="text/javascript">
+            var connId = '';
+            $(window).load(function () {
+                $("#progressbar").progressbar({ value: 0 });
+                var progressNotifier = $.connection.progressHub;
+                progressNotifier.client.sendMessage = function (msg, connectionID) {
+                    if (connId === connectionID) {
+                        UpdateProgress(msg);
+                    }
+                };
+                $.connection.hub.start().done(function () {
+                    connId = $.connection.hub.id;
+                    document.getElementById("connectionID").value = connId;
+                    $("form").submit();
+                });
+            });
+
+            function UpdateProgress(message) {
+                var result = $("#result");
+                result.html(message);
+                var value = $("#progressbar").progressbar("option", "value");
+                $("#progressbar").progressbar("value", value + 1);
+            }
+            //var switchTo5x = true;
+            //stLight.options({ publisher: "2c21eee9-688d-4fe7-849d-f282430b3be2", doNotHash: false, doNotCopy: false, hashAddressBar: false });
+        </script>
+    }
+}
+@if (Model.isValidModel)
+{
+    <header>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    @if (BlockService.IsAllowGoogleAdsence)
+                    {
+                        <div class="col-md-12 google-ads text-center">
+                            @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                        </div>
+                    }
+                    <h3 class="section-title">Analysing @Model.domainUrl please Wait...</h3>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12" style="text-align: center;">
+                    <img src="http://www.mrsiteprice.com/Content/images/processing.gif" />
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    @using (Ajax.BeginForm("AnalyzeSiteTask", "home", "Post", new AjaxOptions { UpdateTargetId = "divResult", OnComplete = "ReturnData" }))
+                    {                    
+                        @Html.ValidationSummary(true)
+                        @Html.HiddenFor(m => m.domainUrl)          
+                        @Html.Hidden("connectionID", "")   
+                        @Html.ValidationMessageFor(m => m.domainUrl)
+                        <div style="width: 80%; margin: 0 auto;">
+                            <div id="result" style="font-size: 20px; color: black;">
+                            </div>
+                            <div id="progressbar" style="width: 100%;" class="ui-progressbar ui-widget ui-widget-content ui-corner-all" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                            </div>
+                        </div>       
+                    }
+                </div>
+                @if (BlockService.IsAllowGoogleAdsence)
+                {
+                    <div class="col-md-12 google-ads text-center">
+                        @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                    </div>
+                }
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div style="width: 80%; margin: 0 auto;">
+                        Please wait while our software gathers and analyses data.It could take a few minute(s). 
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div style="width: 80%; margin: 0 auto;">
+                        While you're waiting you can follow and share @Application.Name on social media. 
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="text-align: center;">
+                <div style="width: 80%; margin: 0 auto; padding-top: 20px; padding-bottom: 10px;">
+                    <h2>Share it on Social Media</h2>
+                </div>
+                <div class="col-md-12">
+                    <div style="width: 80%; margin: 0 auto; padding-bottom: 50px;">
+                        <span class='st_facebook_large' displaytext='Facebook'></span>
+                        <span class='st_twitter_large' displaytext='Tweet'></span>
+                        <span class='st_googleplus_large' displaytext='Google +'></span>
+                        <span class='st_linkedin_large' displaytext='LinkedIn'></span>
+                        <span class='st_pinterest_large' displaytext='Pinterest'></span>
+                        <span class='st_email_large' displaytext='Email'></span>
+                    </div>
+                </div>
+                @if (BlockService.IsAllowGoogleAdsence)
+                {
+                    <div class="col-md-12 google-ads text-center">
+                        @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                    </div>
+                }
+            </div>
+        </div>
+    </header>
+}
+else
+{
+    <header>
+        <div class="container" id="maincontent" tabindex="-1">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="intro-text">
+                        @if (BlockService.IsAllowGoogleAdsence)
+                        {
+                            <div class="col-md-12 google-ads text-center">
+                                @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                            </div>
+                        }
+                        <h1 class="name">Domain rating tool</h1>
+                        <hr class="star-light">
+                        <span class="skills">What is your website worth and SEO Score?</span>
+                    </div>
+                </div>
+                <div class="col-lg-12">
+                    @using (Html.BeginForm("Index", "home", FormMethod.Post))
+                    {   
+                        @Html.ValidationSummary(true)
+                        <div class="input-group input-group-lg">
+                            @Html.TextBoxFor(m => m.domainUrl, new { @class = "form-control", @placeholder = "mrsiteprice.com" })
+                            <span class="input-group-btn">
+                                <button class="btn btn-default-color" type="submit">Submit</button>
+                            </span>
+                        </div>
+                        @Html.ValidationMessageFor(m => m.domainUrl)
+                    }
+                    <p>Hint: http://,https://,wwww. or sub domain is not allow</p>
+                </div>
+                @if (BlockService.IsAllowGoogleAdsence)
+                {
+                    <div class="col-md-12 google-ads text-center">
+                        @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                    </div>
+                }
+            </div>
+        </div>
+    </header>        
+}
+

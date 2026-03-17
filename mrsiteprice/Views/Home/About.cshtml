@@ -1,0 +1,69 @@
+﻿@using mrsiteprice.Website.Model;
+@{ BlockService BlockService = Session["WhatPerMissionHas"] as BlockService;}
+@{
+    ViewBag.faviconUrl = "http://www.mrsiteprice.com/favicon.ico";
+    ViewBag.Title = "About Us";
+    ViewBag.Description = "MrSitePrice is a free service that allows users to view how much is worth a website and analyze the traffic statistics of any website. This service estimates the website worth, daily revenue, daily visitors, and daily pageviews of any submitted website.";
+    ViewBag.Author = "Ankit Aggarwal";
+    ViewBag.ReferrerMode = ReferrerMode.OriginWhenCrossOrigin;
+    ViewBag.TwitterCard = new SummaryLargeImageTwitterCard("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png");
+    ViewBag.OpenGraph = new OpenGraphWebsite(
+        ViewBag.Title,
+        new OpenGraphImage("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png") { Height = 630, Type = ContentType.Png, Width = 1200 })
+    {
+        Determiner = OpenGraphDeterminer.Blank,
+        SiteName = Application.Name,
+        Description = ViewBag.Description
+    };
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section head{}
+@section Topscripts{}
+@section Botomscripts{}
+<header>
+    <div class="container" id="maincontent" tabindex="-1">
+        <div class="row">
+            <div class="google-ads text-center">
+                @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+            </div>
+            <div class="col-lg-12">
+                <h1 class="name">About US</h1>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="content">
+    <div class="container">
+        <div class="row">
+            <div class="main col-sm-8">
+                <div class="row">
+                    <div class="col-sm-12 google-ads text-center">
+                        @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                    </div>
+                    <p>SiteSeoRanker is a free tool that allows to view how much is website worth and analyze traffic statistics for any website. This service estimates the daily revenue, website worth, unique daily visitors and daily pageviews for website. all the generated estimations are approximate.</p>
+                    <p>We use a custom algorithm that calculate website popularity, traffic ranks, backlinks, and other information for a submitted website . We also display some other information such as IP address, Alexa rank, Alexa graphs, host server geolocation, Facebook like and share and other useful details for a website.</p>
+                    <p>Please note that we can not guarantee that the information present in our website are 100% accurate. We can not take responsibility for the accuracy of the information used on our website from other sources although we try to use the most reliable and authoritative sources from the web.</p>
+                    <p>If you like our service and you would like to promote us then do not forget to share our website with your friends on Facebook, Twitter and any other social networking website, this would be appreciated from us.</p>
+                    <div class="col-sm-12 google-ads text-center">
+                        @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4 google-ads text-center">
+                @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+            </div>
+            <div class="col-sm-4">
+                @Html.Action("CalculationWorthWidget", "home")
+            </div>
+            <div class="col-sm-4">
+                @Html.Action("Newsletter", "home")
+            </div>
+            <div class="col-sm-4 google-ads text-center">
+                @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+            </div>
+        </div>
+    </div>
+</div>
+
+

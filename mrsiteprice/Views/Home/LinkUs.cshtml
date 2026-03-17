@@ -1,0 +1,69 @@
+﻿@using mrsiteprice.Website.Model;
+@{ BlockService BlockService = Session["WhatPerMissionHas"] as BlockService;}
+@{
+    ViewBag.faviconUrl = "http://www.mrsiteprice.com/favicon.ico";
+    ViewBag.Title = "Link Us";
+    ViewBag.Description = "Link Us";
+    ViewBag.Author = "Ankit Aggarwal";
+    ViewBag.ReferrerMode = ReferrerMode.OriginWhenCrossOrigin;
+    ViewBag.TwitterCard = new SummaryLargeImageTwitterCard("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png");
+    ViewBag.OpenGraph = new OpenGraphWebsite(
+        ViewBag.Title,
+        new OpenGraphImage("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png") { Height = 630, Type = ContentType.Png, Width = 1200 })
+    {
+        Determiner = OpenGraphDeterminer.Blank,
+        SiteName = Application.Name,
+        Description = ViewBag.Description
+    };
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section head{}
+@section Topscripts{}
+@section Botomscripts{}
+@using SeoCheckTool.DynamicImage.Mvc;
+
+<header>
+    <div class="container" id="maincontent" tabindex="-1">
+        <div class="row">
+            <div class="col-lg-12">
+                <h1 class="name">Link US</h1>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="content">
+    <div class="container">
+        <div class="row">
+            <div class="main col-sm-8">
+                <h3 class="section-title">Use following text and banner code to quickly link to our site</h3>
+                <div class="grid-style1 clearfix">
+                    <article class="entry-content">
+                        <p>
+                            <a href="http://www.MRSitePrice.com" target="_blank">@Application.Name</a>
+                        </p>
+                        <pre><textarea class="form-control">&lt;a  data-cke-saved-href="http://www.MRSitePrice.com" href="http://www.MRSitePrice.com" target="_blank"&gt;MRSitePrice.com&lt;/a&gt;</textarea></pre>
+                        <p>
+                            <a href="http://www.MRSitePrice.com">
+                                <img alt="ClearWebStats.com - Information about everysite" src="http://www.mrsiteprice.com/content/images/MRSitePrice-300.jpg" style="width: 300px; height: 69px;"></a>
+                        </p>
+                        <pre><textarea class="form-control">&lt;a  data-cke-saved-href="http://www.MRSitePrice.com" href="http://www.MRSitePrice.com" target="_blank"&gt;&lt;img  data-cke-saved-src="http://www.MRSitePrice.com/content/images/MRSitePrice-300.jpg" src="http://www.MRSitePrice.com/content/images/MRSitePrice-300.jpg" border="0" width="300" height="49" /&gt;&lt;/a&gt;</textarea></pre>
+                        <p>
+                            <a href="http://www.MRSitePrice.com">
+                                <img alt="" src="http://www.mrsiteprice.com/website-top-alexa-ranked/content/images/MRSitePrice-200.jpg" style="width: 200px; height: 46px;"></a>
+                        </p>
+                        <pre><textarea class="form-control">&lt;a  data-cke-saved-href="http://www.MRSitePrice.com" href="http://www.MRSitePrice.com" target="_blank"&gt;&lt;img  data-cke-saved-src="http://www.MRSitePrice.com/content/images/MRSitePrice-200.jpg" src="http://www.MRSitePrice.com/templates/userfiles/banners/logo2.jpg" border="0" width="200" height="46" /&gt;&lt;/a&gt;</textarea></pre>
+                        <p>
+                            <a href="http://www.MRSitePrice.com">
+                                <img alt="" src="http://www.mrsiteprice.com/website-top-alexa-ranked/content/images/MRSitePrice-150.jpg" style="width: 150px; height: 34px;"></a>
+                        </p>
+                        <pre><textarea class="form-control">&lt;a  data-cke-saved-href="http://www.MRSitePrice.com" href="http://www.MRSitePrice.com" target="_blank"&gt;&lt;img  data-cke-saved-src="http://www.MRSitePrice.com/content/images/MRSitePrice-150.jpg" src="http://www.MRSitePrice.com/templates/userfiles/banners/logo3.jpg" border="0" width="150" height="34" /&gt;&lt;/a&gt;</textarea></pre>
+                    </article>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                @Html.Action("CalculationWorthWidget", "home")
+            </div>
+        </div>
+    </div>
+</div>

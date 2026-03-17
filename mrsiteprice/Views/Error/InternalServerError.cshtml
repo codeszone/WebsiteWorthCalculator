@@ -1,0 +1,48 @@
+﻿@{
+    ViewBag.faviconUrl = "http://www.mrsiteprice.com/favicon.ico";
+    ViewBag.Title = "Unexpected Error";
+    ViewBag.Description = "Well, this is embarrassing. An error occurred while processing your request. Rest assured, this problem has been logged and hamsters have been released to fix the problem.";
+    ViewBag.Author = "Ankit Aggarwal";
+    ViewBag.ReferrerMode = ReferrerMode.OriginWhenCrossOrigin;
+    ViewBag.TwitterCard = new SummaryLargeImageTwitterCard("@ankit.dsmb");
+    ViewBag.OpenGraph = new OpenGraphWebsite(
+        ViewBag.Title,
+        new OpenGraphImage("http://www.mrsiteprice.com/content/icons/open-graph-1200x630.png") { Height = 630, Type = ContentType.Png, Width = 1200 })
+    {
+        Determiner = OpenGraphDeterminer.Blank,
+        SiteName = Application.Name
+    };
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section head{}
+@section Topscripts{}
+@section Botomscripts{}
+<div class="content">
+    <div class="container">
+        <div class="row">
+            <div class="main col-sm-6">
+                <div class="comming-soon clearfix">
+                    <div>
+                        Unexpected Error.
+                    </div>
+                    <i class="fa fa-file-text-o"></i>
+                </div>
+            </div>
+            <div class="sidebar col-sm-5 col-md-offset-1">
+                <div id="comming-soon-side">
+                    <h3>Sorry, Unexpected Error.</h3>
+                    <p>
+                        <br>
+                        <br>
+                        Well, this is embarrassing. An error occurred while processing your request.
+                    </p>
+                    <p>Rest assured, this problem has been logged and hamsters have been released to fix the problem.</p>
+                    <p class="center">
+                        <br>
+                        <a href="http://www.mrsiteprice.com/" class="btn btn-default-color">Go to Homepage</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

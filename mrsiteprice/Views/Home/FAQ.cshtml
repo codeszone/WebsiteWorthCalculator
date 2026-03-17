@@ -1,0 +1,86 @@
+﻿@using mrsiteprice.Website.Model;
+@{ BlockService BlockService = Session["WhatPerMissionHas"] as BlockService;}
+@{
+    ViewBag.faviconUrl = "http://www.mrsiteprice.com/favicon.ico";
+    ViewBag.Title = "FAQ";
+    ViewBag.Description = "FAQ";
+    ViewBag.Author = "Ankit Aggarwal";
+    ViewBag.ReferrerMode = ReferrerMode.OriginWhenCrossOrigin;
+    ViewBag.TwitterCard = new SummaryLargeImageTwitterCard("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png");
+    ViewBag.OpenGraph = new OpenGraphWebsite(
+        ViewBag.Title,
+        new OpenGraphImage("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png") { Height = 630, Type = ContentType.Png, Width = 1200 })
+    {
+        Determiner = OpenGraphDeterminer.Blank,
+        SiteName = Application.Name,
+        Description = ViewBag.Description
+    };
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section head{}
+@section Topscripts{}
+@section Botomscripts{}
+@using SeoCheckTool.DynamicImage.Mvc;
+<header>
+    <div class="container" id="maincontent" tabindex="-1">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="google-ads text-center">
+                    @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                </div>
+                <h1 class="name">FAQ</h1>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="content">
+    <div class="container">
+        <div class="row">
+            <div class="main col-sm-8">
+                <div class="row">
+                    <div class="col-md-12 google-ads text-center">
+                        @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                    </div>
+                    <p><strong>Ans: </strong>We use Alexa Rank to estimate visitors, pageviews.</p>
+                    <p><strong>1: How do you estimate the numbers of visitors and pageviews?</strong></p>
+                    <p><strong>2: How do you calculate daily, monthly revenue?</strong></p>
+                    <p><strong>Ans: </strong>We use our traffic estimation algorithm to calculate potential advertising revenue of a website based on traffic volumes.</p>
+                    <p>We recognize that every site is different and that some sites, such as ecommerce websites, may also make revenue selling goods, it would be impossible for us to know what that revenue might be. We simply show the real or potential revenue of a website that participates in display advertising.</p>
+                    <p><strong>3: How do you calculate the value of a website?</strong></p>
+                    <p><strong>Ans: </strong>We use public traffic ranking data such as Moz, Google, Yahoo, Bing, Social Signals (e.g. Facebook, Google+, etc), we then combine that with Alexa Rank traffic rank statistics, advertising revenue (real or potential) and use a complex algorithm to estimate the value of a website.</p>
+                    <p>We recognize that it would be impossible for any website algorithm to be able to calculate the value of a website with 100% accuracy. However, we've been doing this for a long time and strive to be able to calculate the value of any website to a reasonable degree of accuracy.</p>
+                    <p><strong>4: How often can I update the report of a website ?</strong></p>
+                    <p><strong>Ans: </strong>You can update the report of a website after 1 day from the last updated date. We have set this limit because there is really no reason to update a website report too frequently, just consider that Alexa updates its data every 24 hours.</p>
+                    <p><strong>5: What can I do to hide the report of my website to your users ?</strong></p>
+                    <p><strong>Ans: </strong>We allow you to easily and quickly remove your website from our database, please follow all the instructions located in the remove domain page. From the same page you can restore your website and make it visible again to all our users.</p>
+                    <p><strong>6: I found an error in your website, what should I do ?</strong></p>
+                    <p><strong>Ans: </strong>Please do not hesitate to contact us and make sure to send us all the needed information about the error or bug you have found in our website. If you can include some screenshots about the error it would be very useful for us to reproduce the same error.</p>
+                    <p><strong>7: Can I consider your estimations to be 100% accurate ??</strong></p>
+                    <p><strong>Ans: </strong>No, even if we do our best to make sure the estimated information about a website, such as the website worth and daily visitors, are accurate, we can not guarantee that these information are 100% accurate.</p>
+                    <p><strong>8: How do you generate the website worth and the other data ?</strong></p>
+                    <p><strong>Ans: </strong>We use custom algorithms that are updated frequently, we take care of the backlinks present in search engines, of the Alexa statistics, of the Google Page Rank, and of a lot of other factors to generate the estimations about the traffic of a website.</p>
+                    <p><strong>9: Can I automate the submission of websites to your service ?</strong></p>
+                    <p><strong>Ans: </strong>Please do not do that, if we detect that a script or a robot is used to make automated queries, we may ban your IP address and you will not be able anymore to query our website. Also it would consume us bandwidth and server performances and as this service is free, we do not support that.</p>
+                    <p><strong>10: Can you generate traffic statistics also for subdomains ?</strong></p>
+                    <p><strong>Ans: </strong>At the moment no, we support only domain names. Take in mind that most subdomains are used for private use, such as login.domain.com, email.domain.com, etc and it would be useless to generate statistics for that subdomains.</p>
+                    <div class="col-md-12 google-ads text-center">
+                        @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4 google-ads text-center">
+                @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+            </div>
+            <div class="col-sm-4">
+                @Html.Action("CalculationWorthWidget", "home")
+            </div>
+            <div class="col-sm-4 google-ads text-center">
+                @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+            </div>
+            <div class="col-sm-4">
+                @Html.Action("Newsletter", "home")
+            </div>
+        </div>
+    </div>
+</div>

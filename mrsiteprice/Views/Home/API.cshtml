@@ -1,0 +1,47 @@
+﻿@{
+    ViewBag.faviconUrl = "http://www.mrsiteprice.com/favicon.ico";
+    ViewBag.Title = "Api";
+    ViewBag.Description = "Api";
+    ViewBag.Author = "Ankit Aggarwal";
+    ViewBag.ReferrerMode = ReferrerMode.OriginWhenCrossOrigin;
+    ViewBag.TwitterCard = new SummaryLargeImageTwitterCard("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png");
+    ViewBag.OpenGraph = new OpenGraphWebsite(
+        ViewBag.Title,
+        new OpenGraphImage("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png") { Height = 630, Type = ContentType.Png, Width = 1200 })
+    {
+        Determiner = OpenGraphDeterminer.Blank,
+        SiteName = Application.Name,
+        Description = ViewBag.Description
+    };
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section head{}
+@section Topscripts{}
+@section Botomscripts{}
+<div class="content">
+    <div class="container">
+        <div class="row">
+            <div class="main col-sm-6">
+                <div class="comming-soon clearfix">
+                    <div>
+                        <strong>Comming Soon</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar col-sm-5 col-md-offset-1">
+                <div id="comming-soon-side">
+                    <h3>Hey! Page will comming soon.</h3>
+                    <p>
+                        <br>
+                        <br>
+                        Sorry, but the page you requested, We are working on it.
+                    </p>
+                    <p class="center">
+                        <br>
+                        <a href="http://www.mrsiteprice.com/" class="btn btn-default-color">Go to Homepage</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

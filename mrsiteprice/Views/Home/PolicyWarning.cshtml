@@ -1,0 +1,77 @@
+﻿@{
+    ViewBag.NoIndex = "yes";
+    ViewBag.faviconUrl = "http://www.mrsiteprice.com/favicon.ico";
+    ViewBag.Title = "Policy Warning";
+    ViewBag.Description = "Policy Warning";
+    ViewBag.Author = "Ankit Aggarwal";
+    ViewBag.ReferrerMode = ReferrerMode.OriginWhenCrossOrigin;
+    ViewBag.TwitterCard = new SummaryLargeImageTwitterCard("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png");
+    ViewBag.OpenGraph = new OpenGraphWebsite(
+        ViewBag.Title,
+        new OpenGraphImage("http://www.mrsiteprice.com/content/images/MRSitePrice-Social-Media-Share.png") { Height = 630, Type = ContentType.Png, Width = 1200 })
+    {
+        Determiner = OpenGraphDeterminer.Blank,
+        SiteName = Application.Name,
+        Description = ViewBag.Description
+    };
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section head{}
+@section Topscripts{}
+@section Botomscripts{}
+<header>
+    <div class="container" id="maincontent" tabindex="-1">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="google-ads text-center">
+                    @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                </div>
+                <h1 class="name">Policy Warning</h1>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="content">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-2">
+            </div>
+            <div class="col-md-8">
+                @if (@ViewBag.RestictionText != "")
+                {
+                    <div class="row">
+                        <p>Child safety content warning! </p>
+                        <p>Because of adsense policies our system cannot publish this domain. Website is declared as not safe for children. </p>
+                        <p>Please first check www.siteadvisor.com/sites/www.[yourdomainname].com and www.mywot.com/en/scorecard/www.[yourdomainname].com</p>
+                        <p>
+                            If you're the webmaster the domain and sure that this domain safe and don't include any content(porn,gambling,poker,casino,violence etc...) 
+                            which will cause violation of google adsense you can contact us at support@MRSitePrice.com. We will recheck it and calculate on MRSitePrice.com.
+                        </p>
+                        <p>This site was categorized in:@ViewBag.RestictionText </p>
+                    </div>
+                }
+                <div class="col-md-12 google-ads text-center">
+                    @RenderPage("~/Views/Shared/GoogleAdsResponsive.cshtml")
+                </div>
+                @if (@ViewBag.WebsiteForManualCheck != "")
+                {
+                    <h6>Because of adsense policies our system cannot publish this domain at this time. We manually check this domain. 
+                        if domain will not volatile our policy then we will publish this domain with in 24 hours.</h6>
+                }
+                <div class="row">
+                    @*@if (SeoMetadetail != null)
+                    {
+                        if (SeoMetadetail.mainDivContent != "")
+                        {
+                        @Html.Raw(SeoMetadetail.mainDivContent)
+                        }
+                    }*@
+                </div>
+            </div>
+            <div class="col-md-2">
+            </div>
+        </div>
+    </div>
+</div>
+

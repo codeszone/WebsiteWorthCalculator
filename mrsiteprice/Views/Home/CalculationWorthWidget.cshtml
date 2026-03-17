@@ -1,0 +1,20 @@
+﻿@model mrsiteprice.Model.ViewModel.HomePageViewModel
+<h2 class="section-title">Check website worth</h2>
+<ul class="list-group">
+    <li class="list-group-item">
+        @using (Html.BeginForm("CalculationWorthWidget", "home", FormMethod.Post))
+        {        
+            <div class="input-group">
+                <i class="icon-http-black"></i>
+                @Html.TextBoxFor(m => m.domainUrl, new { @class = "form-control", @placeholder = "MRSitePrice.com" })
+                <span class="input-group-btn">
+                    <button class="btn btn-default-color" type="submit">Submit</button>
+                </span>
+            </div>
+            @Html.ValidationMessageFor(m => m.domainUrl)
+        }
+    </li>
+</ul>
+
+
+

@@ -1,0 +1,55 @@
+﻿@model mrsiteprice.Website.Model.Newsletter
+
+<h2 class="section-title">Subscribe Newsletter</h2>
+<ul class="list-group">
+    <li class="list-group-item">
+        @if (!string.IsNullOrEmpty(Model.SucessfullMessg))
+        { 
+            <p class="text-success">
+                @Model.SucessfullMessg
+            </p>
+        }
+        @using (Ajax.BeginForm("Newsletter", "Home", new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, UpdateTargetId = "newsletter" }))
+        {
+            @Html.ValidationSummary(true)
+            <div class="input-group">
+                @Html.TextBoxFor(m => m.newsletter_email, new { @class = "form-control", @placeholder = "Enter your E-mail" })
+                <span class="input-group-btn">
+                    <button class="btn btn-default-color" type="submit">Subscribe</button>
+                </span>
+            </div>
+            @Html.ValidationMessageFor(m => m.newsletter_email)
+        }
+    </li>
+</ul>
+
+
+
+
+
+
+
+
+
+@*<div id="newsletter" class="col-sm-12">
+    <h2 class="section-title">Subscribe our seo tips<br>
+        <span>Newsletter</span></h2>
+    <p></p>
+    @if (!string.IsNullOrEmpty(Model.SucessfullMessg))
+    { 
+        <p class="text-success">
+            @Model.SucessfullMessg
+        </p>
+    }
+    @using (Ajax.BeginForm("Newsletter", "Home", new AjaxOptions { HttpMethod = "POST", InsertionMode = InsertionMode.Replace, UpdateTargetId = "newsletter" }))
+    {
+        @Html.ValidationSummary(true)
+        <div class="input-group">
+            @Html.TextBoxFor(m => m.newsletter_email, new { @class = "form-control", @placeholder = "Enter your E-mail" })
+            <span class="input-group-btn">
+                <button class="btn btn-default-color" type="submit">Subscribe</button>
+            </span>
+        </div>
+        @Html.ValidationMessageFor(m => m.newsletter_email)
+    }
+</div>*@

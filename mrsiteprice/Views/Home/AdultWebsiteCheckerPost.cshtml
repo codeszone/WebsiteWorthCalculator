@@ -1,0 +1,31 @@
+﻿@model mrsiteprice.Model.Tools.AdultWebsite
+<section id="home-search-section" data-stellar-background-ratio="0.5">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-12" data-animation-direction="from-top" data-animation-delay="50">
+                <h1 class="slider-title">SEO tool</h1>
+                <div class="slider-subtitle">Adult Website Checker </div>
+            </div>
+            <div id="home-search-buttons" class="col-sm-6 col-sm-offset-3" data-animation-direction="from-bottom" data-animation-delay="250">
+                @using (Ajax.BeginForm("AdultWebsiteChecker", "Home", new AjaxOptions { HttpMethod = "POST", UpdateTargetId = "home-search-section" }))
+                {
+                    @Html.ValidationSummary(true)
+                    <div class="input-group inner-addon left-addon" style="text-align: left;">
+                        <i class="icon-http"></i>
+                        @Html.TextBoxFor(m => m.domainUrl, new { @class = "form-control", @placeholder = "MRSitePrice.com" })
+                        @Html.ValidationMessageFor(m => m.domainUrl)
+                        <span class="input-group-btn">
+                            <button class="btn btn-default" id="btnSubmit" type="submit"><i class="fa fa-search"></i>Submit</button>
+                        </span>
+                    </div>
+                }
+                @*<div class="slider-subtitle">
+                    <h2><span class="label label-success">@Model.TotalCalculatedDomain</span> website worth has been calculated. </h2>
+                </div>*@
+                <div class="slider-subtitle1">
+                    Do you like MRSitePrice.com? <a href="javascript: void(0);" style="cursor: pointer" onclick="javascript:window.open('http://www.mrsiteprice.com/like-me/', 'mywindow', 'location=1,status=1,scrollbars=1,width=500,height=500,left=400,top=150')">Click here if you do!</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

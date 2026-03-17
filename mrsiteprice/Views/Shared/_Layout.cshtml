@@ -1,0 +1,136 @@
+﻿@using mrsiteprice.Website.Model;
+@{ BlockService BlockService = Session["WhatPerMissionHas"] as BlockService;}
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head @(ViewBag.OpenGraph == null ? null : Html.OpenGraphNamespace((OpenGraphMetadata)ViewBag.OpenGraph))>
+    @if (BlockService.IsAllowGoogleAdsence)
+    {
+        <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+        <script>
+            (adsbygoogle = window.adsbygoogle || []).push({
+                google_ad_client: "ca-pub-1186903931768873",
+                enable_page_level_ads: true
+            });
+        </script>
+    }
+    @if (BlockService.IsAllowGoogleAnalytics)
+    {
+        <script>
+            (function (i, s, o, g, r, a, m) {
+                i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
+                    (i[r].q = i[r].q || []).push(arguments)
+                }, i[r].l = 1 * new Date(); a = s.createElement(o),
+                m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
+            })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
+
+            ga('create', 'UA-100297884-1', 'auto');
+            ga('send', 'pageview');
+
+        </script>
+    }
+    @if (BlockService.IsAllowOtherAllService)
+    {        
+        <script src="//load.sumome.com/" data-sumo-site-id="2d814ce4d68f361b57f68c734abb69b0568da86ad325ef18efb5efd8b7dc6677" async="async"></script>
+    }
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="content-language" content="en-us" />
+    <meta name="identifier-url" content="http://www.mrsiteprice.com/" />
+    <meta name="msvalidate.01" content="584AC445032B7D73716C4F96A724C181" />
+    <meta name="yandex-verification" content="1928791d4ea8afa5" />
+    <meta name="wot-verification" content="c385a21cee05ac5cd59d" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - @Application.ShortName</title>
+    <meta name="apple-mobile-web-app-title" content="@Application.ShortName">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    @if (ViewBag.faviconUrl != null)
+    {
+        <link rel="shortcut icon" type="image/x-icon" href="@ViewBag.faviconUrl" />
+    }
+    <link rel="apple-touch-icon" sizes="57x57" href="http://www.mrsiteprice.com/content/images/fav_touch_icons/apple-touch-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="http://www.mrsiteprice.com/content/images/fav_touch_icons/apple-touch-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="http://www.mrsiteprice.com/content/images/fav_touch_icons/apple-touch-icon-72x72.png" />
+    <link rel="apple-touch-icon" sizes="76x76" href="http://www.mrsiteprice.com/content/images/fav_touch_icons/apple-touch-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="http://www.mrsiteprice.com/content/images/fav_touch_icons/apple-touch-icon-114x114.png" />
+    <link rel="apple-touch-icon" sizes="120x120" href="http://www.mrsiteprice.com/content/images/fav_touch_icons/apple-touch-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="http://www.mrsiteprice.com/content/images/fav_touch_icons/apple-touch-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="http://www.mrsiteprice.com/content/images/fav_touch_icons/apple-touch-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="http://www.mrsiteprice.com/content/images/fav_touch_icons/apple-touch-icon-72x72.png">
+    <link rel="icon" sizes="196x196" href="http://www.mrsiteprice.com/content/images/fav_touch_icons/favicon-196x196.png" type="image/png">
+    <link rel="icon" sizes="96x96" href="http://www.mrsiteprice.com/content/images/fav_touch_icons/favicon-96x96.png" type="image/png">
+    <link rel="icon" sizes="32x32" href="http://www.mrsiteprice.com/content/images/fav_touch_icons/favicon-32x32.png" type="image/png">
+    <link rel="icon" sizes="16x16" href="http://www.mrsiteprice.com/content/images/fav_touch_icons/favicon-16x16.png" type="image/png">
+    <link rel="icon" sizes="128x128" href="http://www.mrsiteprice.com/content/images/fav_touch_icons/favicon-128.png" type="image/png" />
+    <meta name="application-name" content="&nbsp;" />
+    <meta name="msapplication-TileColor" content="#FFFFFF" />
+    <meta name="msapplication-TileImage" content="mstile-144x144.png" />
+    <meta name="msapplication-square70x70logo" content="mstile-70x70.png" />
+    <meta name="msapplication-square150x150logo" content="mstile-150x150.png" />
+    <meta name="msapplication-wide310x150logo" content="mstile-310x150.png" />
+    <meta name="msapplication-square310x310logo" content="mstile-310x310.png" />
+    <link rel="manifest" href="http://www.mrsiteprice.com/manifest.json" />
+    <meta name="theme-color" content="#1E1E1E" />
+    <meta name="x-font-awesome-stylesheet-fallback-test" class="fa" />
+    @if (ViewBag.Description != null)
+    {
+        <meta name="description" content="@ViewBag.Description" />
+    }
+    @if (ViewBag.Keyword != null)
+    {
+        <meta name="keywords" content="@ViewBag.Keyword" />
+    }
+    @if (ViewBag.Author != null)
+    {
+        <meta name="author" content="@ViewBag.Author" />
+    }
+    @if (ViewBag.TwitterCard != null)
+    {
+        @Html.TwitterCard((TwitterCard)ViewBag.TwitterCard);
+    }
+    @if (ViewBag.OpenGraph != null)
+    {
+        @Html.OpenGraph((OpenGraphMetadata)ViewBag.OpenGraph);
+    }
+    @if (ViewBag.ReferrerMode != null)
+    {
+        @Html.ReferrerMeta((ReferrerMode)ViewBag.ReferrerMode)
+    }
+    @if (ViewBag.NoIndex != null)
+    {
+        if (ViewBag.NoIndex == "yes")
+        {
+        <meta name="ROBOTS" content="NOINDEX, NOFOLLOW">
+        }
+    }
+    <link rel="canonical" href="@Request.Url.AbsoluteUri" />
+    <base href="http://www.mrsiteprice.com/" />
+    <meta name="copyright" content="@DateTime.Now.Year © @Application.Name ALL Rights Reserved." />
+    <link rel="publisher" href="https://plus.google.com/117097469881336192337">
+    <link href="http://www.mrsiteprice.com/feed" rel="alternate" title="@Application.Name Feed" type="application/atom+xml" />
+    <link href="http://www.mrsiteprice.com/opensearch.xml" rel="search" title="@Application.Name" type="application/opensearchdescription+xml" />
+    <link href="http://www.mrsiteprice.com/content/vendor/bootstrap/css/bootstrap.min.css")" rel="stylesheet">
+    <link href="http://www.mrsiteprice.com/content/css/freelancer.min.css")" rel="stylesheet">
+    <link href="http://www.mrsiteprice.com/content/vendor/font-awesome/css/font-awesome.min.css")" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Lato:400,700,400italic,700italic" rel="stylesheet" type="text/css">
+    @RenderSection("head", required: false)
+</head>
+<body id="page-top" class="index">
+
+    @RenderPage("~/Views/Shared/header.cshtml")
+    @RenderBody()
+    @RenderPage("~/Views/Shared/footer.cshtml")
+    <script src="~/content/vendor/jquery/jquery.min.js"></script>
+    <script src="~/content/vendor/bootstrap/js/bootstrap.min.js"></script>
+    <script src="~/Content/js/jquery.validate-vsdoc.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.3/jquery.easing.min.js"></script>
+    <script src="~/content/js/freelancer.min.js"></script>
+    <script src="http://code.jquery.com/jquery-migrate-1.2.1.js"></script>
+    @if (ViewContext.Controller.ValueProvider.GetValue("action").RawValue.ToString().ToLower() != "analyzesite")
+    {   
+        <script src="http://www.mrsiteprice.com/Scripts/jquery.unobtrusive-ajax.min.js")"></script>
+    }
+    @RenderSection("Topscripts", required: false)
+    @RenderSection("Botomscripts", required: false)
+</body>
+</html>
