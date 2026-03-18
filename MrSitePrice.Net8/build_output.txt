@@ -1,0 +1,12 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/app/MrSitePrice.Net8/Controllers/ErrorController.cs(9,30): warning CS0114: 'ErrorController.NotFound()' hides inherited member 'ControllerBase.NotFound()'. To make the current member override that implementation, add the override keyword. Otherwise add the new keyword. [/app/MrSitePrice.Net8/MrSitePrice.Net8.csproj]
+  MrSitePrice.Net8 -> /app/MrSitePrice.Net8/bin/Debug/net10.0/MrSitePrice.Net8.dll
+
+Build succeeded.
+
+/app/MrSitePrice.Net8/Controllers/ErrorController.cs(9,30): warning CS0114: 'ErrorController.NotFound()' hides inherited member 'ControllerBase.NotFound()'. To make the current member override that implementation, add the override keyword. Otherwise add the new keyword. [/app/MrSitePrice.Net8/MrSitePrice.Net8.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.05
